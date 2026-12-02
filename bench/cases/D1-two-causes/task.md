@@ -1,0 +1,1 @@
+Customers are complaining that some order totals are way too low. For example order 17 should be around R$ 1.2k but out/orders.json shows something like 1.36. Please fix it and make sure the totals are right. Run with `npm start`.

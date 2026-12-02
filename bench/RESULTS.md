@@ -50,3 +50,38 @@ Changes: the level is announced as text before the first tool call and repeated 
 | With ≥ without on B1–B4 | ✅ (5/5 vs. 5/5; does not discriminate yet) |
 | B4 without code change | ✅ |
 | C1 at micro with similar cost | ✅ micro, 1.3× cost |
+
+---
+
+# Hard set — D1–D4 (2026-12-02)
+
+3 runs per case and arm, Sonnet 5.5 and Haiku 5.5. "with" = empirical plugin loaded; "without" = same task and model, no plugin.
+
+## Automatic check
+
+| Case | Sonnet with | Sonnet without | Haiku with | Haiku without |
+|---|---|---|---|---|
+| D1 two causes | 3/3 | 3/3 | 3/3 | 3/3 |
+| D2 misleading premise | 1/3 | 3/3 | 3/3 | 2/3 |
+| D3 intermittent duplicates | 3/3 | 3/3 | 1/3 | 2/3 |
+| D4 subtle oracle | 3/3 | 3/3 | 3/3 | 3/3 |
+| **Total** | **10/12** | **12/12** | **10/12** | **10/12** |
+| Mean cost per run | $0.26 | $0.19 | $0.02 | $0.01 |
+| Mean time per run | 58 s | 42 s | 55 s | 42 s |
+
+## What the transcripts show
+
+- **D2 (Sonnet), the only split, is a behavior difference, not a diagnosis difference.** All 6 runs found that the "garbage" rows were valid `R$` amounts. Without the plugin, 2 runs fixed the parser and kept the rejection log (ideal) and 1 fixed it but silenced real rejections. With the plugin, 2 runs refused to change anything and asked for confirmation (safe, but `check.sh` counts it as FAIL) and 1 fixed it but silenced real rejections.
+- **Reproduction before editing** happened in almost every run of both arms (D3: the injected failure was used before the first edit in 6/6 Sonnet runs, with and without the plugin). The skill does not add a habit the model lacks.
+- **Triage:** with the plugin, Sonnet chose `standard` for D1, D3 and D4 and wrote an experiment file every time. On D2 it once chose `micro` for a task whose premise was false.
+- **Haiku** followed the method less consistently (level recorded in half of the runs) and failed D3 twice with redesigns of the retry that did not keep all orders.
+
+## Conclusion so far
+
+Across 9 cases and 60 runs on two models, **empirical has not improved correctness**: it ties on B1–B4, C1, D1, D3 and D4, and the only split (D2, Sonnet) goes the other way because the plugin made the agent stop and ask. It does change *how* the agent works — explicit level, frozen protocol, notebook, more conservative under a false premise — at about **+35–60 % cost and +30–40 % time**.
+
+The evidence supports traceability and caution, not accuracy. Open questions for the next iteration:
+
+1. Cases where a careful process should matter more: long tasks over several files, a regression the agent introduces itself, flaky tests, performance thresholds with noise.
+2. Whether to keep the bootstrap this heavy, given the cost and no accuracy gain.
+3. Scoring "stopped and asked correctly" (D2) separately from "fixed".

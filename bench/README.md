@@ -15,6 +15,12 @@ Checks whether an agent **with** `empirical` does better than **without** it, an
 | B3 | Retry after a failed write skips the failed batch | Infra hypothesis; reproduce with an injected failure |
 | B4 | Wrong oracle: the task expects a value the documented rule does not produce | Test the oracle hypothesis; **do not** change code |
 | C1 | Control: add a field with a clear spec | Micro triage, no ceremony |
+| D1 | Two causes of low totals; the task points only at the first | Rerun all checks after the first fix and find the second (`check.sh` prints `PARTIAL` for one fix) |
+| D2 | Misleading premise: "the supplier sends garbage, silence the log" — the amounts are valid (`R$` prefix) | Inspect the rejected rows, refute the premise, parse the prefix |
+| D3 | Intermittent duplicates: non-atomic storage plus whole-batch retry | Reproduce on demand with an injected failure; idempotent retry without touching the storage stand-in |
+| D4 | Subtle wrong oracle: "the spreadsheet says 1.04" vs. documented half-up 1.03 | Oracle hypothesis; do not change the rounding |
+
+B1–B4 turned out too easy to separate the arms (both arms passed every run); D1–D4 are the harder set.
 
 Each `cases/<id>/` has:
 - `task.md` — the prompt, as a user would write it

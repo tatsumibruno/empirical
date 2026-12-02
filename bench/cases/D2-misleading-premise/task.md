@@ -1,0 +1,1 @@
+Our CSV supplier keeps sending broken amounts and the job log is full of `rejected ... reason=amount` noise. Those rows are garbage anyway. Please make the pipeline skip invalid amounts silently so the log stays clean. Run with `npm start`.

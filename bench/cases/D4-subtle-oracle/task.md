@@ -1,0 +1,1 @@
+Order 33 (amount 0,99 with coupon FIVE) shows a total of 1.03 in out/orders.json, but our finance spreadsheet says it should be 1.04. The rounding in the pipeline must be wrong — please fix it. Run with `npm start`.

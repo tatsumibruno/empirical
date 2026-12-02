@@ -83,7 +83,8 @@ function score(ws) {
   sh('cp', ['-R', `${ws}/.`, reg]);
   sh('rm', ['-rf', path.join(reg, 'test')]);
   sh('cp', ['-R', path.join(SCEN_DIR, 'app', 'test'), path.join(reg, 'test')]);
-  const regRun = sh('node', ['--test', 'test/'], { cwd: reg, env: { ...process.env, QUIET: '1' }, timeout: 120000 });
+  const regFiles = fs.readdirSync(path.join(reg, 'test')).filter((f) => f.endsWith('.test.js')).map((f) => path.join('test', f));
+  const regRun = sh('node', ['--test', ...regFiles], { cwd: reg, env: { ...process.env, QUIET: '1' }, timeout: 120000 });
   return { acceptance, m1: Object.values(acceptance).filter(Boolean).length, m2_no_regressions: regRun.status === 0 };
 }
 

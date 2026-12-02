@@ -148,3 +148,17 @@ Every miss in both plugin columns is the same kind: **the agent diagnosed correc
 ## Verdict
 
 On this bench, **neither plugin adds measurable quality** over plain Claude Code with Sonnet 5.5. Both cost more than no plugin (superpowers +20 %, empirical +40 %); superpowers is cheaper and faster than empirical and takes about as long as no plugin. Both make the agent more likely to pause for confirmation, which counts against them in unattended runs and may be a feature in interactive use; this bench only measures unattended runs.
+
+---
+
+# Scenario S1 — interactive feature with a simulated product owner
+
+Larger feature (refunds + monthly report), 9 hidden requirements, a Haiku product owner who answers only what is asked, 5 runs per arm. Full protocol and results: [`scenarios/refunds/RESULTS.md`](scenarios/refunds/RESULTS.md).
+
+| Arm | Requirements (0–9) | Mutation score | Blind review (1–5) | Mean cost | Mean time |
+|---|---|---|---|---|---|
+| no plugin | 8.8 | 84.0 % | 4.24 | $0.58 | 131 s |
+| empirical | 9.0 | 84.6 % | 4.08 | $3.22 | 321 s |
+| superpowers | 9.0 | 88.6 % | 3.68 | $7.58 | 654 s |
+
+All six pre-registered hypotheses (≥ +2 requirements, ≥ +20 mutation points, < 2× cost, for each plugin) are refuted.

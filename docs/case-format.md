@@ -1,6 +1,6 @@
 # Case format
 
-A case is a folder in `cases/` with a `case.json`:
+A case is a folder in `cases/` named `<kind>-<short-description>`, where the kind is one of the prefixes in [`cases.md`](cases.md) (`fault`, `oracle`, `control`, ...). It contains a `case.json`:
 
 ```json
 {
@@ -45,16 +45,20 @@ For every run (and every validation state) the tool copies `app`, runs `setup`, 
 
 Each entry prepares a workspace and scores it:
 
-- `skip_setup: true` — the clean app (for bug cases, should pass);
-- `apply: "validate/x.js"` — after setup, runs the script with the workspace as cwd (`.js` with node, otherwise bash) to simulate a fix;
-- `expect` — the token must start with this; or `score_min` / `score_max` for acceptance cases.
+- `skip_setup: true` uses the clean app (for fault cases it should pass);
+- `apply: "validate/x.js"` runs, after setup, the script with the workspace as cwd (`.js` with node, otherwise bash) to simulate a fix;
+- `expect` is the prefix the token must have; use `score_min` / `score_max` for acceptance cases.
 
 Write at least: the planted state, one reference fix, and the wrong fixes an agent is likely to try. `empirical validate-case cases/<id>` runs them.
 
 ## Writing good cases
 
-- **Calibrate.** A case that every arm solves measures nothing. Run the baseline a few times in a pilot; keep cases it solves between roughly 30 % and 80 % of the time.
-- **Hide the answer.** Put expectations in `check`/`acceptance`, never in the app. Keep `answer.md` and `grade.md` (human notes) in the case folder.
-- **Accept every valid reading.** If the task can reasonably be read two ways (`PCTnn` with one or two digits; money as `300` or `"300.00"`), accept both. Otherwise you measure the wording.
-- **Score what matters.** Prefer behavior checks over text matching: an early check grepped for an assertion's exact text and failed agents that had written stricter tests. A mutation check (inject a bug, expect the suite to fail) measures the same thing robustly.
-- **Make flakiness measurable.** For intermittent problems, repeat enough times that an unfixed state cannot pass by luck (failure rate 20 % → 30 repetitions ≈ 0.1 % false pass).
+Calibrate. A case that every arm solves measures nothing (a ceiling effect). Run the baseline a few times in a pilot and keep cases it solves somewhere between 30 % and 80 % of the time.
+
+Keep the answer out of the workspace. Expectations go in `check` or `acceptance`, never in the app. Notes for humans go in `answer.md` and `grade.md` in the case folder.
+
+Accept every reasonable reading of the task. If `PCTnn` can mean one or two digits, or money can be written as `300` or `"300.00"`, accept both; otherwise the case measures how the task was worded.
+
+Check behavior, not text. An early check searched for the exact text of an assertion and failed agents that had written stricter tests. Injecting a fault and expecting the suite to fail measures the same thing and does not depend on wording.
+
+Repeat intermittent checks enough times. If an unfixed state fails 20 % of the time, 30 repetitions give about a 0.1 % chance of a false pass; 15 repetitions gave 3.5 %.

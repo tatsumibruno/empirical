@@ -14,7 +14,7 @@ function tmpExperiment(overrides = {}) {
   const x = {
     name: 'test', harness: 'command', command: 'true',
     arms: [{ name: 'none' }, { name: 'plugin' }],
-    cases_dir: path.join(ROOT, 'cases'), cases: ['B1-comma-decimal'],
+    cases_dir: path.join(ROOT, 'cases'), cases: ['fault-decimal-comma'],
     runs: 2, ...overrides,
   };
   fs.writeFileSync(path.join(dir, 'experiment.json'), JSON.stringify(x, null, 2));
@@ -46,7 +46,7 @@ test('experiment validation rejects bad definitions', () => {
   assert.throws(() => loadExperiment(tmpExperiment({ hypotheses: [{ id: 'H1', arm: 'plugin', metric: 'vibes', compare: 'diff', direction: 'greater', threshold: 1 }] })), /metric/);
   const x = loadExperiment(tmpExperiment());
   assert.strictEqual(x.baseline, 'none');
-  assert.strictEqual(x.caseDefs[0].id, 'B1-comma-decimal');
+  assert.strictEqual(x.caseDefs[0].id, 'fault-decimal-comma');
 });
 
 test('freeze detects changes and deviations re-freeze', () => {

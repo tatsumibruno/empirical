@@ -1,5 +1,7 @@
 # Scenario S1 — refunds and monthly report (interactive)
 
+> This study used the old case codes (S1 is now `elicitation-refunds`). [docs/cases.md](../../docs/cases.md#former-names) has the full mapping.
+
 Frozen before any agent run. Changes after the first run go to **Deviations** at the bottom, with the reason.
 
 ## Research question

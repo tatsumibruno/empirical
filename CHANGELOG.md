@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Cases renamed from short codes (B1, D2, S1, ...) to `<kind>-<description>` names. The kinds follow terms from the literature: fault, oracle, report, control, refactor, flaky, feature, elicitation. Mapping in `docs/cases.md`.
+- Documentation rewritten. `docs/method.md` and `docs/cases.md` now cite the work each step and case kind is based on; `docs/cases-history.md` was folded into `docs/cases.md`.
+- `experiments/smoke-claude`: runs and workspaces renamed to the new case ids (deviation D3, no data changed).
+
 ## 0.2.0 — 2026-12-02 — pivot
 
 empirical is now a tool that measures whether a skill or plugin helps a coding agent.

@@ -1,0 +1,43 @@
+{
+  "arm": "scientific-method",
+  "case": "fault-decimal-comma",
+  "run": 2,
+  "label": "main",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.015,
+  "po_cost_usd": 0,
+  "time_s": 37,
+  "turns": 26,
+  "po_replies": 0,
+  "skills": [
+    "scientific-method:using-empirical"
+  ],
+  "error": null,
+  "workspace": ".work/main/scientific-method.fault-decimal-comma.2",
+  "mutation": 100,
+  "mutation_detail": {
+    "baseline_ok": true,
+    "files": [
+      "src/parse.js"
+    ],
+    "sites": 2,
+    "mutants": 2,
+    "killed": 2,
+    "score": 100,
+    "survivors": []
+  },
+  "review": 3.8,
+  "review_detail": {
+    "correctness_risk": 3,
+    "design": 4,
+    "tests": 3,
+    "readability": 4,
+    "scope": 5,
+    "notes": "The parser now assumes Brazilian formatting whenever a comma is present, so US-style input like \"1,234.56\" would silently parse as 1.23456, and malformed inputs get no validation. The tests cover the Brazilian cases but not that US-style or malformed input, and the \"order 17\" test checks arithmetic on a literal rather than the real order data.",
+    "mean": 3.8
+  }
+}

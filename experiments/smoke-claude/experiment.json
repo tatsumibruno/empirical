@@ -9,7 +9,7 @@
   ],
   "baseline": "none",
   "cases_dir": "../../cases",
-  "cases": ["B1-comma-decimal", "C1-add-field"],
+  "cases": ["fault-decimal-comma", "control-add-field"],
   "runs": 2,
   "pilot_runs": 1,
   "jobs": 4,

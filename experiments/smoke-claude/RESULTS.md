@@ -4,7 +4,7 @@
 
 Harness: `claude` · model: `haiku` · arms: `none`, `scientific-method` (baseline `none`) · cases: 2 · runs: 8 completed.
 
-Protocol: frozen (`59461b160bce`, 2026-12-02) · see [DEVIATIONS.md](DEVIATIONS.md).
+Protocol: frozen (`4184e6902c85`, 2026-12-02) · see [DEVIATIONS.md](DEVIATIONS.md).
 
 ## By arm
 
@@ -17,8 +17,8 @@ Protocol: frozen (`59461b160bce`, 2026-12-02) · see [DEVIATIONS.md](DEVIATIONS.
 
 | Case | none | scientific-method |
 |---|---|---|
-| B1-comma-decimal | 1.00 (2) | 1.00 (2) |
-| C1-add-field | 1.00 (2) | 1.00 (2) |
+| fault-decimal-comma | 1.00 (2) | 1.00 (2) |
+| control-add-field | 1.00 (2) | 1.00 (2) |
 
 ## Hypotheses
 

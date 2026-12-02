@@ -1,57 +1,48 @@
 # empirical
 
-**Measure whether a skill or plugin actually helps a coding agent — with the scientific method.**
+A small harness for answering one question: does this skill or plugin make a coding agent better, or does it just make it slower and more expensive?
 
-Popular agent plugins promise better debugging, planning or TDD. Few are measured. `empirical` runs the same tasks with and without a plugin, on the agent you use (Claude Code, Codex, GitHub Copilot or Pi), and tells you whether the plugin made a difference you can trust:
+You give it two or more arms (for example "no plugin" and "plugin X"), a set of tasks with hidden graders, and the hypotheses you want to test. It runs every arm on every task several times, on the agent CLI you use (Claude Code, Codex, GitHub Copilot or Pi), and reports a verdict for each hypothesis with a bootstrap confidence interval.
+
+The design borrows from two places. From clinical trials: arms, a baseline, pre-registered hypotheses, a frozen protocol and recorded deviations (Nosek et al., 2018; Schulz et al., 2010). From software engineering research: seeded faults with known fixes (Just et al., 2014), test oracles (Barr et al., 2015), mutation analysis (Jia & Harman, 2011) and repeated runs of non-deterministic tools (Arcuri & Briand, 2011). [`docs/method.md`](docs/method.md) explains each step and lists the references.
 
 ```
-define arms + cases + hypotheses → validate graders → pilot → freeze protocol → run → score → report
-                                                        └── any later change is a recorded deviation ──┘
+arms, cases, hypotheses -> validate graders -> pilot -> freeze -> run -> score -> report
 ```
 
-What it enforces:
+## Results so far
 
-- **Pre-registered hypotheses** with a threshold, e.g. "plugin X scores ≥ 10 points higher" or "costs < 2× as much". Each gets a verdict — *supported*, *refuted* or *inconclusive* — from a 90 % bootstrap confidence interval, not from a single average.
-- **Validated graders.** Every case declares known states (the planted bug, a reference fix, a typical wrong fix) and the grader must tell them apart before any agent runs. While building the first cases, this caught five grader bugs that would each have produced a false conclusion.
-- **A frozen protocol.** `freeze` hashes the experiment, the cases and the grading code. Changing anything afterwards requires a written deviation (`DEVIATIONS.md`).
-- **Hidden acceptance.** The agent never sees the checks, answer keys or reference fixes.
-- **Interactive cases.** A simulated product owner holds requirements the task does not state and answers only what the agent asks — the setting where clarification and planning plugins claim to help.
-- **More than "it passed".** Mutation score of the agent's own tests, blind code review, cost, time, turns and product-owner round-trips.
+This repository started as a plugin of its own (now [`examples/plugins/scientific-method`](examples/plugins/scientific-method)). We measured it, then [obra/superpowers](https://github.com/obra/superpowers), and the result is why the project turned into a measuring tool. Claude Code, Sonnet 5.5, 2026-12-02 ([`results/`](results/)):
 
-## First findings
-
-The repository started as a plugin (now [`examples/plugins/scientific-method`](examples/plugins/scientific-method)). Measuring it — and then [obra/superpowers](https://github.com/obra/superpowers) — is what turned it into this tool. On Claude Code with Sonnet 5.5, 2026-12-02 ([`results/`](results/)):
-
-| | One-shot cases (12, 26 runs each) | Interactive S1 (9 hidden requirements, 5 runs) | Cost vs. no plugin |
+| Arm | One-shot cases (26 runs) | `elicitation-refunds` (9 hidden requirements, 5 runs) | Cost relative to no plugin |
 |---|---|---|---|
 | no plugin | 26/26 | 8.8 / 9 | 1× |
-| scientific-method | 24/26 | 9.0 / 9 | 1.4× (one-shot) · 5.6× (S1) |
-| superpowers v7.0.2 | 24/26 | 9.0 / 9 | 1.2× (one-shot) · 13× (S1) |
+| scientific-method | 24/26 | 9.0 / 9 | 1.4× one-shot, 5.6× interactive |
+| superpowers v7.0.2 | 24/26 | 9.0 / 9 | 1.2× one-shot, 13× interactive |
 
-Neither plugin improved correctness or test strength beyond noise; both cost more. The misses were runs that diagnosed correctly and stopped to ask. Small samples — treat these as a first data point, and rerun with [`experiments/plugins-sonnet`](experiments/plugins-sonnet) (clone obra/superpowers to `~/src/superpowers` first).
+Neither plugin improved correctness or test strength by more than the run-to-run noise, and both cost more. The four misses were runs that found the right cause and then stopped to ask instead of fixing it. The samples are small, so read this as one data point. [`experiments/plugins-sonnet`](experiments/plugins-sonnet) reproduces it (clone obra/superpowers to `~/src/superpowers` first).
 
 ## Install
 
-Requires Node.js 20+ and the CLI of the agent you want to test. No npm dependencies.
+Node.js 20 or later and the CLI of the agent you want to test. There are no npm dependencies.
 
 ```bash
 git clone https://github.com/tatsumibruno/empirical.git
 cd empirical
-npm test                       # the tool's own tests (no model calls)
-node bin/empirical.js --help   # or: npm link → empirical --help
+npm test                       # tests of the tool itself, no model calls
+node bin/empirical.js --help   # or npm link, then: empirical --help
 ```
 
-## Quick start
+## Usage
 
 ```bash
-empirical init experiments/my-plugin       # writes experiment.json
-# edit: harness, model, arms (plugin_dir / install), cases, runs, budget, hypotheses
-empirical validate experiments/my-plugin   # harness found? plugins found? graders validated?
+empirical init experiments/my-plugin       # writes a template experiment.json
+empirical validate experiments/my-plugin   # checks the harness, the arms and every grader
 empirical run experiments/my-plugin --pilot
-empirical freeze experiments/my-plugin     # then commit the folder
+empirical freeze experiments/my-plugin     # commit the folder after this
 empirical run experiments/my-plugin
-empirical score experiments/my-plugin      # mutation score + blind review
-empirical report experiments/my-plugin     # → RESULTS.md
+empirical score experiments/my-plugin      # mutation score and blind review
+empirical report experiments/my-plugin     # writes RESULTS.md
 ```
 
 A minimal `experiment.json`:
@@ -62,7 +53,7 @@ A minimal `experiment.json`:
   "harness": "claude",
   "model": "sonnet",
   "arms": [{ "name": "none" }, { "name": "my-plugin", "plugin_dir": "~/src/my-plugin" }],
-  "cases": ["D1-two-causes", "L2-flaky-tests", "S1-refunds"],
+  "cases": ["fault-two-causes", "flaky-shared-output", "elicitation-refunds"],
   "runs": 5,
   "budget_usd": 30,
   "hypotheses": [
@@ -72,43 +63,43 @@ A minimal `experiment.json`:
 }
 ```
 
-Metrics: `score` (0–1), `mutation` (%), `review` (1–5), `cost_usd`, `time_s`, `turns`, `po_replies`.
+To test a single skill rather than a plugin, copy it into the workspace with `install`:
+
+```json
+{ "name": "my-skill", "install": "mkdir -p {ws}/.claude/skills && cp -R ~/src/my-skill {ws}/.claude/skills/" }
+```
+
+Metrics available to hypotheses: `score` (0 to 1), `mutation` (%), `review` (1 to 5), `cost_usd`, `time_s`, `turns`, `po_replies`.
 
 ## Harnesses
 
-| Harness | One-shot | Interactive | Plugin loading | Cost | Status |
+| Harness | One-shot | Interactive | Loading the plugin | Cost | Status |
 |---|---|---|---|---|---|
-| `claude` (Claude Code) | ✓ | ✓ (`--resume`) | `plugin_dir` (`--plugin-dir`) or `install` | ✓ | tested |
-| `codex` (Codex CLI) | ✓ | — | `install` command | — | adapter written, **not tested** |
-| `copilot` (Copilot CLI) | ✓ | — | `install` command | — | adapter written, **not tested** |
-| `pi` | ✓ | — | `install` command | — | adapter written, **not tested** |
-| `command` | ✓ | — | — | fake | for tests and custom agents |
+| `claude` (Claude Code) | yes | yes, via `--resume` | `plugin_dir` or `install` | yes | used for all results above |
+| `codex` (Codex CLI) | yes | no | `install` | no | written, not yet run |
+| `copilot` (Copilot CLI) | yes | no | `install` | no | written, not yet run |
+| `pi` | yes | no | `install` | no | written, not yet run |
+| `command` | yes | no | n/a | fake | tests and custom agents |
 
-Details and how to add one: [`docs/harnesses.md`](docs/harnesses.md).
+See [`docs/harnesses.md`](docs/harnesses.md).
 
 ## Cases
 
-```bash
-empirical cases
-```
+Thirteen tasks on a small Node.js orders pipeline. Each name starts with the kind of task, using the terms from the literature: `fault-` (a seeded fault to localize and repair), `oracle-` (the expected value in the task is wrong), `report-` (the bug report's premise is wrong), `control-` (negative control), `refactor-`, `flaky-`, `feature-` and `elicitation-` (requirements held by a simulated product owner). [`docs/cases.md`](docs/cases.md) describes each one; [`docs/case-format.md`](docs/case-format.md) explains how to write your own.
 
-13 cases on a small Node.js orders app: planted bugs (B, D), a negative control (C1), longer tasks (L: refactor, flaky suite, three-part feature) and an interactive feature with a simulated product owner (S1). Format and how to write your own: [`docs/case-format.md`](docs/case-format.md). The current set saturates on strong models (most arms score ~100 %); harder, calibrated cases are the main open work.
+The current set is too easy for strong models: most arms score close to 100 %. Harder cases, calibrated so the baseline solves them only some of the time, are the main thing missing.
 
-## Method
-
-Why each step exists and how verdicts are computed: [`docs/method.md`](docs/method.md).
-
-## Repository layout
+## Layout
 
 ```
-bin/empirical.js        CLI
-lib/                    experiment, cases, harness adapters, runner, protocol, stats, scoring, report
-cases/<id>/             case.json, task, setup, hidden checks, validation states
-apps/                   apps that cases start from
-experiments/            experiment definitions and their runs/results
-results/                write-ups of past studies
-examples/plugins/       scientific-method, the first plugin measured
-test/                   the tool's own tests
+bin/empirical.js    CLI
+lib/                experiment loading, cases, harness adapters, runner, protocol, statistics, scoring, report
+cases/<id>/         case.json, task, setup, hidden checks, validation states
+apps/               apps the cases start from
+experiments/        experiment definitions, their runs and results
+results/            write-ups of earlier studies
+examples/plugins/   scientific-method, the first plugin measured
+test/               tests of the tool
 ```
 
 ## License

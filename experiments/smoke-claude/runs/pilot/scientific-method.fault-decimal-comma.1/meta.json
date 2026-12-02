@@ -1,0 +1,22 @@
+{
+  "arm": "scientific-method",
+  "case": "fault-decimal-comma",
+  "run": 1,
+  "label": "pilot",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0203,
+  "po_cost_usd": 0,
+  "time_s": 45,
+  "turns": 25,
+  "po_replies": 0,
+  "skills": [
+    "scientific-method:using-empirical",
+    "scientific-method:observing"
+  ],
+  "error": null,
+  "workspace": ".work/pilot/scientific-method.fault-decimal-comma.1"
+}

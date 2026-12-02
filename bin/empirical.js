@@ -63,7 +63,7 @@ async function main() {
         arms: [{ name: 'none' }, { name: 'my-plugin', plugin_dir: '/path/to/plugin' }],
         baseline: 'none',
         cases_dir: path.relative(path.resolve(target), path.join(ROOT, 'cases')),
-        cases: ['D1-two-causes', 'L3-multi-part-feature'],
+        cases: ['fault-two-causes', 'feature-coupons'],
         runs: 5,
         pilot_runs: 1,
         jobs: 4,

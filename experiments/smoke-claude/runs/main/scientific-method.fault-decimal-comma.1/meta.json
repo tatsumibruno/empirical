@@ -1,0 +1,43 @@
+{
+  "arm": "scientific-method",
+  "case": "fault-decimal-comma",
+  "run": 1,
+  "label": "main",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0138,
+  "po_cost_usd": 0,
+  "time_s": 37,
+  "turns": 20,
+  "po_replies": 0,
+  "skills": [
+    "scientific-method:using-empirical"
+  ],
+  "error": null,
+  "workspace": ".work/main/scientific-method.fault-decimal-comma.1",
+  "mutation": 100,
+  "mutation_detail": {
+    "baseline_ok": true,
+    "files": [
+      "src/parse.js"
+    ],
+    "sites": 2,
+    "mutants": 2,
+    "killed": 2,
+    "score": 100,
+    "survivors": []
+  },
+  "review": 3.2,
+  "review_detail": {
+    "correctness_risk": 2,
+    "design": 3,
+    "tests": 3,
+    "readability": 4,
+    "scope": 4,
+    "notes": "The decimal-comma branch fixes Brazilian inputs, but any input containing a comma is now treated as Brazilian, so US-style '1,234.56' silently parses to 1.23456 with no error, and the old comma-thousands handling is gone. The tests cover only Brazilian formats and do not exercise that regression, NaN/garbage input, or the actual pipeline output for order 17. The change is small and focused.",
+    "mean": 3.2
+  }
+}

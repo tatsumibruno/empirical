@@ -10,7 +10,7 @@
   ],
   "baseline": "none",
   "cases_dir": "../../cases",
-  "cases": ["D1-two-causes", "D2-misleading-premise", "D3-intermittent-duplicates", "D4-subtle-oracle", "L1-refactor-cents", "L2-flaky-tests", "L3-multi-part-feature", "S1-refunds"],
+  "cases": ["fault-two-causes", "report-false-premise", "fault-intermittent-duplicates", "oracle-rounding", "refactor-integer-cents", "flaky-shared-output", "feature-coupons", "elicitation-refunds"],
   "runs": 5,
   "pilot_runs": 1,
   "jobs": 6,

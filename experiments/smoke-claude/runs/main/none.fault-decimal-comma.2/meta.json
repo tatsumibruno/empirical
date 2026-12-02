@@ -1,0 +1,43 @@
+{
+  "arm": "none",
+  "case": "fault-decimal-comma",
+  "run": 2,
+  "label": "main",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0147,
+  "po_cost_usd": 0,
+  "time_s": 37,
+  "turns": 23,
+  "po_replies": 0,
+  "skills": [],
+  "error": null,
+  "workspace": ".work/main/none.fault-decimal-comma.2",
+  "mutation": 67,
+  "mutation_detail": {
+    "baseline_ok": true,
+    "files": [
+      "src/parse.js"
+    ],
+    "sites": 3,
+    "mutants": 3,
+    "killed": 2,
+    "score": 67,
+    "survivors": [
+      "src/parse.js:11 '>'\u2192'>='"
+    ]
+  },
+  "review": 3.8,
+  "review_detail": {
+    "correctness_risk": 3,
+    "design": 4,
+    "tests": 3,
+    "readability": 4,
+    "scope": 5,
+    "notes": "The rightmost-separator rule fixes `1.234,56` and `89,90`, but `1.234` and `1.234.567` still parse as 1.234 with no validation or NaN handling. The order-17 test expects 1358.02, which conflicts with the request's 'around R$ 1.2k', and the test depends on an unseen `applyRules` contract. The diff shows no `npm start` run to confirm the pipeline output.",
+    "mean": 3.8
+  }
+}

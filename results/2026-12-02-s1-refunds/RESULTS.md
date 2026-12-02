@@ -1,5 +1,7 @@
 # S1 results — refunds and monthly report (2026-12-02)
 
+> This study used the old case codes (S1 is now `elicitation-refunds`). [docs/cases.md](../../docs/cases.md#former-names) has the full mapping.
+
 Protocol: [PROTOCOL.md](PROTOCOL.md) (frozen in 8397b0f; deviations D1–D5 listed there). Sonnet 5.5 agents, Haiku 5.5 product owner, 5 runs per arm.
 
 ## Per run

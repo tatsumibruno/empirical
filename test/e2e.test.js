@@ -17,10 +17,10 @@ test('fake experiment: fixer beats no-op and the hypothesis is supported', () =>
     name: 'e2e', harness: 'command', jobs: 4,
     arms: [
       { name: 'noop', command: 'echo did nothing' },
-      { name: 'fixer', command: `node ${path.join(ROOT, 'cases', 'B1-comma-decimal', 'validate', 'reference.js')} && echo fixed`, fake_cost: 0.1 },
+      { name: 'fixer', command: `node ${path.join(ROOT, 'cases', 'fault-decimal-comma', 'validate', 'reference.js')} && echo fixed`, fake_cost: 0.1 },
     ],
     baseline: 'noop',
-    cases_dir: path.join(ROOT, 'cases'), cases: ['B1-comma-decimal'],
+    cases_dir: path.join(ROOT, 'cases'), cases: ['fault-decimal-comma'],
     runs: 3, budget_usd: 5,
     hypotheses: [{ id: 'H1', arm: 'fixer', metric: 'score', compare: 'diff', direction: 'greater', threshold: 0.5 }],
   }, null, 2));
@@ -31,15 +31,15 @@ test('fake experiment: fixer beats no-op and the hypothesis is supported', () =>
   assert.strictEqual(cli('freeze', dir).status, 0);
   const run = cli('run', dir);
   assert.strictEqual(run.status, 0, run.stderr);
-  assert.strictEqual((run.stdout.match(/✔ fixer\.B1-comma-decimal\.\d score=1/g) || []).length, 3, run.stdout);
-  assert.strictEqual((run.stdout.match(/✔ noop\.B1-comma-decimal\.\d score=0/g) || []).length, 3, run.stdout);
+  assert.strictEqual((run.stdout.match(/✔ fixer\.fault-decimal-comma\.\d score=1/g) || []).length, 3, run.stdout);
+  assert.strictEqual((run.stdout.match(/✔ noop\.fault-decimal-comma\.\d score=0/g) || []).length, 3, run.stdout);
   const rep = cli('report', dir);
   assert.strictEqual(rep.status, 0, rep.stderr);
   const md = fs.readFileSync(path.join(dir, 'RESULTS.md'), 'utf8');
   assert.match(md, /\| H1 \|.*\*\*supported\*\*/);
   assert.match(md, /Protocol: frozen/);
-  assert.ok(fs.existsSync(path.join(dir, 'runs', 'main', 'fixer.B1-comma-decimal.1', 'changes.diff')));
-  assert.match(fs.readFileSync(path.join(dir, 'runs', 'main', 'fixer.B1-comma-decimal.1', 'changes.diff'), 'utf8'), /parse\.js/);
+  assert.ok(fs.existsSync(path.join(dir, 'runs', 'main', 'fixer.fault-decimal-comma.1', 'changes.diff')));
+  assert.match(fs.readFileSync(path.join(dir, 'runs', 'main', 'fixer.fault-decimal-comma.1', 'changes.diff'), 'utf8'), /parse\.js/);
 
   // A change after the freeze must be declared.
   const f = path.join(dir, 'experiment.json');
@@ -55,7 +55,7 @@ test('budget stops scheduling new runs', () => {
   fs.writeFileSync(path.join(dir, 'experiment.json'), JSON.stringify({
     name: 'budget', harness: 'command', jobs: 1,
     arms: [{ name: 'a', command: 'true', fake_cost: 1 }, { name: 'b', command: 'true', fake_cost: 1 }],
-    cases_dir: path.join(ROOT, 'cases'), cases: ['B1-comma-decimal'], runs: 3, budget_usd: 2,
+    cases_dir: path.join(ROOT, 'cases'), cases: ['fault-decimal-comma'], runs: 3, budget_usd: 2,
   }));
   const r = cli('run', dir, '--pilot', '--runs', '3');
   assert.strictEqual(r.status, 0, r.stderr);

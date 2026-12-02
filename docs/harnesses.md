@@ -17,29 +17,29 @@ Examples:
 { "name": "my-skills", "install": "mkdir -p {ws}/.agents/skills && cp -R ~/src/my-skills/skills/. {ws}/.agents/skills/" }
 ```
 
-## Claude Code (`claude`) — tested
+## Claude Code (`claude`)
 
 - Turn: `claude -p <prompt> --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools <list> [--model] [--plugin-dir] [--resume <session>]`.
 - Reads session id, final text, cost, turns and loaded skills from the stream.
 - Interactive cases: supported (`--resume`).
 - Tools: `allowed_tools` in `experiment.json` overrides the default list (file tools, Skill, Agent, TodoWrite and a set of read-mostly shell commands).
 
-## Codex CLI (`codex`) — not tested
+## Codex CLI (`codex`), not yet run
 
 - Turn: `codex exec --json --sandbox workspace-write [-m model] <prompt>`; the final message is read best-effort from the JSON events.
 - No cost reported; interactive cases not supported yet (needs `codex exec resume`).
 
-## GitHub Copilot CLI (`copilot`) — not tested
+## GitHub Copilot CLI (`copilot`), not yet run
 
 - Turn: `copilot -p <prompt> --allow-all-tools --no-ask-user [--model]`; stdout is the final text. Workspaces are throwaway copies, which is why all tools are allowed.
 - No cost reported; interactive cases not supported yet.
 
-## Pi (`pi`) — not tested
+## Pi (`pi`), not yet run
 
 - Turn: `pi --mode json [--model] <prompt>`; final text read best-effort from the JSON events.
 - No cost reported; interactive cases not supported yet. Pi has no subagents.
 
-## `command` — for tests and custom agents
+## `command`, for tests and custom agents
 
 Runs `arm.command` (or `x.command`) with `{ws}` and `{prompt_file}` replaced. `fake_cost` sets a cost per run. `test/e2e.test.js` uses it to run the whole flow without a model.
 

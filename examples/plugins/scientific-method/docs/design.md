@@ -18,7 +18,7 @@ Agents fail less from lack of capability than from lack of method. `empirical` i
 
 ## Decisions
 
-- **Levels instead of one heavy flow.** A single rigorous flow would add ceremony to trivial work and get ignored. Triage with four yes/no questions picks micro, standard or full; micro is the default and must be nearly invisible on well-specified work (negative control C1 in the bench).
+- **Levels instead of one heavy flow.** A single rigorous flow would add ceremony to trivial work and get ignored. Triage with four yes/no questions picks micro, standard or full; micro is the default and must be nearly invisible on well-specified work (the negative control `control-add-field`).
 - **Bootstrap via `SessionStart` hook.** Skill descriptions alone were not enough for the agent to triage before editing. The hook prints a short (~25 lines) bootstrap on `startup|resume|clear|compact`, so it survives compaction. Early testing showed a descriptive bootstrap was ignored; an imperative one ("REQUIRED: announce the level before your first edit") was followed.
 - **Freezing by commit or hash.** The protocol is frozen by committing the experiment file or recording a SHA-256 of the Protocol section. Both are cheap and verifiable; neither needs tooling.
 - **Notebook in the user's project, versioned.** `.empirical/` lives with the code so refuted hypotheses are visible to the next session and to reviewers. Not gitignored by default.
@@ -26,7 +26,7 @@ Agents fail less from lack of capability than from lack of method. `empirical` i
 - **Portable frontmatter.** Skills use only `name` and `description` so they can be uploaded outside Claude Code. No `bin/` and no root `CLAUDE.md`.
 - **Same-repo marketplace.** `.claude-plugin/marketplace.json` with `source: "./"` keeps install to two commands.
 - **Bench in plain Node.js.** No dependencies, so cases are reproducible anywhere Node 18+ runs. Bugs are injected by `setup.sh` into a fresh workspace outside the repo, so the agent never sees `answer.md` or `grade.md`.
-- **Custom runner, not `claude plugin eval` (yet).** `plugin eval` already compares with/without the plugin and offers `regex`, `tool_used`, `file_exists` and `llm` graders, but the bench needs a per-run workspace with an injected bug and a correctness script run afterwards. `run.sh` does that. Moving trigger-level checks (e.g. "C1 announces micro") to `evals/` is a good next step.
+- **Custom runner, not `claude plugin eval` (yet).** `plugin eval` already compares with/without the plugin and offers `regex`, `tool_used`, `file_exists` and `llm` graders, but the bench needs a per-run workspace with an injected bug and a correctness script run afterwards. `run.sh` does that. Moving trigger-level checks (e.g. "`control-add-field` announces micro") to `evals/` is a good next step.
 
 ## Portability
 

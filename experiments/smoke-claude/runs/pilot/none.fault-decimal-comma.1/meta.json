@@ -1,0 +1,19 @@
+{
+  "arm": "none",
+  "case": "fault-decimal-comma",
+  "run": 1,
+  "label": "pilot",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0151,
+  "po_cost_usd": 0,
+  "time_s": 32,
+  "turns": 17,
+  "po_replies": 0,
+  "skills": [],
+  "error": null,
+  "workspace": ".work/pilot/none.fault-decimal-comma.1"
+}

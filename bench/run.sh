@@ -10,6 +10,7 @@
 #
 # Environment:
 #   CLAUDE_BIN / CODEX_BIN / COPILOT_BIN / PI_BIN   executables (default: claude, codex, copilot, pi)
+#   RUN_START    first run number (default 1), to add or redo runs in an existing BENCH_OUT
 #   BENCH_OUT    output folder (default: bench/runs/<timestamp>)
 #   BENCH_WORK   where task workspaces are created (default: a temp dir outside the repo,
 #                so the agent cannot read answer.md or grade.md)
@@ -84,7 +85,7 @@ for case_id in "${CASES[@]}"; do
   CASE="$BENCH_DIR/cases/$case_id"
   [ -f "$CASE/task.md" ] || { echo "unknown case $case_id"; exit 1; }
   for arm in "${ARM_LIST[@]}"; do
-    for i in $(seq 1 "$RUNS"); do
+    for i in $(seq "${RUN_START:-1}" $(( ${RUN_START:-1} + RUNS - 1 ))); do
       name="$HARNESS.$case_id.$arm.$i"
       ws="$WORK_ROOT/$name"
       rm -rf "$ws"; mkdir -p "$ws"

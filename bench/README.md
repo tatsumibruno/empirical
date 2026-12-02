@@ -39,6 +39,8 @@ Each `cases/<id>/` has:
 bench/run.sh -n 3 -a both -m sonnet              # all cases, 3 runs per arm
 bench/run.sh -n 1 -a with B4-wrong-oracle        # one case, plugin only
 node bench/report.js bench/runs/<timestamp> > bench/RESULTS.md
+bench/run.sh -P /path/to/other-plugin -L other -n 3 -a with D1-two-causes   # compare another plugin
+RUN_START=2 bench/run.sh -n 2 -a with D1-two-causes                        # redo runs 2–3 only
 ```
 
 `-H codex|copilot|pi` runs another agent CLI instead of Claude Code; its "with" arm gets the skills through `install.sh`. `CLAUDE_BIN`, `CODEX_BIN`, `COPILOT_BIN` and `PI_BIN` select the executables. Workspaces are created in a temp dir outside the repo. Transcripts (`*.jsonl`), diffs and per-run metadata go to `bench/runs/` (gitignored).

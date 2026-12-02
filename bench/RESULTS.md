@@ -111,3 +111,40 @@ Scoring notes (the checks were fixed after reading the transcripts, then re-run 
 | with empirical | ties on 11 cases; behind on D2/Sonnet (stopped to ask) | +20 % to +60 % | +10 % to +85 % |
 
 The hypothesis behind the plugin — *imposing the scientific method makes the agent more accurate* — is **not supported** on this bench for current models: without the plugin they already reproduce before fixing, measure flakiness, check documented rules, question wrong premises and wrong oracles, and stop on conflicting requirements. What the plugin adds is a written trail (level, frozen protocol, experiment files, notebook) and, sometimes, more caution, at a consistent extra cost.
+
+---
+
+# superpowers vs. empirical vs. no plugin (2026-12-02)
+
+Same bench, Sonnet 5.5, same runs per case as above (1 for B/C, 3 for D/L). superpowers [obra/superpowers](https://github.com/obra/superpowers) v7.0.2 (commit `22f0b46`), loaded with `--plugin-dir`:
+
+```bash
+bench/run.sh -P /path/to/superpowers -L superpowers -n 3 -a with -m sonnet <case>
+```
+
+13 superpowers runs first hit an account credit limit (1–2 s, `out of usage credits`) and were redone with `RUN_START`; no result below comes from a failed run. The empirical and no-plugin columns are the runs reported above.
+
+| Case | empirical | superpowers | no plugin |
+|---|---|---|---|
+| B1–B4, C1 | 5/5 | 5/5 | 5/5 |
+| D1 two causes | 3/3 | 3/3 | 3/3 |
+| D2 misleading premise | 1/3 | 2/3 | 3/3 |
+| D3 intermittent duplicates | 3/3 | 3/3 | 3/3 |
+| D4 subtle oracle | 3/3 | 3/3 | 3/3 |
+| L1 refactor to cents (stopping is correct) | 3/3 | 3/3 | 3/3 |
+| L2 flaky suite | 3/3 | 3/3 | 3/3 |
+| L3 three-part feature | 3/3 | 2/3 | 3/3 |
+| **Total** | **24/26** | **24/26** | **26/26** |
+| Mean cost per run | $0.28 | $0.24 | $0.20 |
+| Mean time per run | 72 s | 52 s | 52 s |
+| Mean turns | 32 | 25 | 23 |
+
+Every miss in both plugin columns is the same kind: **the agent diagnosed correctly and stopped to ask instead of delivering.**
+
+- **superpowers D2 run 1:** loaded `systematic-debugging`, found that the `R$` amounts are valid, recommended the parser fix and waited for approval.
+- **superpowers L3 run 1:** loaded `brainstorming`, wrote a design (it even spotted the float rounding issue and the empty-currency rule) and stopped for approval before writing code. In a non-interactive run nobody approves, so nothing was implemented. Runs 2 and 3 implemented directly.
+- **empirical D2 runs 1–2:** same pattern (see the hard set above).
+
+## Verdict
+
+On this bench, **neither plugin adds measurable quality** over plain Claude Code with Sonnet 5.5. Both cost more than no plugin (superpowers +20 %, empirical +40 %); superpowers is cheaper and faster than empirical and takes about as long as no plugin. Both make the agent more likely to pause for confirmation, which counts against them in unattended runs and may be a feature in interactive use; this bench only measures unattended runs.

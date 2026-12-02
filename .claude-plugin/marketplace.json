@@ -1,12 +1,15 @@
 {
   "name": "tatsumibruno-empirical",
-  "description": "Marketplace for the empirical plugin: scientific-method skills for coding agents.",
-  "owner": { "name": "Bruno Tatsumi", "url": "https://github.com/tatsumibruno" },
+  "description": "Plugins from the empirical repo. The main project is a tool that measures whether skills and plugins help coding agents; scientific-method is the example plugin it was first used on.",
+  "owner": {
+    "name": "Bruno Tatsumi",
+    "url": "https://github.com/tatsumibruno"
+  },
   "plugins": [
     {
-      "name": "empirical",
-      "source": "./",
-      "description": "Scientific-method skills for coding agents.",
+      "name": "scientific-method",
+      "source": "./examples/plugins/scientific-method",
+      "description": "Scientific-method skills for coding agents (example subject for empirical).",
       "category": "development"
     }
   ]

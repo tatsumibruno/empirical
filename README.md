@@ -1,146 +1,115 @@
 # empirical
 
-**Scientific-method skills for coding agents.**
+**Measure whether a skill or plugin actually helps a coding agent — with the scientific method.**
 
-Coding agents rarely fail for lack of capability. They fail for lack of method: they assume the cause, fix the symptom, declare success with a different check than the one that mattered, and retry ideas that already failed.
-
-`empirical` makes the agent work like a careful experimenter:
+Popular agent plugins promise better debugging, planning or TDD. Few are measured. `empirical` runs the same tasks with and without a plugin, on the agent you use (Claude Code, Codex, GitHub Copilot or Pi), and tells you whether the plugin made a difference you can trust:
 
 ```
-Observe → Ask (only what matters) → Hypothesis → Protocol (frozen) → Experiment → Analysis
-   ↑                                                                                 │
-   └──────────────────────── refuted: go back with what you learned ─────────────────┘
-                              (everything recorded in the lab notebook)
+define arms + cases + hypotheses → validate graders → pilot → freeze protocol → run → score → report
+                                                        └── any later change is a recorded deviation ──┘
 ```
 
-What sets it apart:
+What it enforces:
 
-1. **Falsifiable hypotheses** — "If X, then Y, measured by Z. Refuted if W."
-2. **Protocol frozen before code** — success criteria cannot move after the result is known; any change is a recorded deviation.
-3. **Persistent lab notebook** — hypotheses, assumptions and results (refuted ones too) live in `.empirical/` in your project.
-4. **Rigor proportional to uncertainty** — a minimal flow by default, escalating only on evidence.
+- **Pre-registered hypotheses** with a threshold, e.g. "plugin X scores ≥ 10 points higher" or "costs < 2× as much". Each gets a verdict — *supported*, *refuted* or *inconclusive* — from a 90 % bootstrap confidence interval, not from a single average.
+- **Validated graders.** Every case declares known states (the planted bug, a reference fix, a typical wrong fix) and the grader must tell them apart before any agent runs. While building the first cases, this caught five grader bugs that would each have produced a false conclusion.
+- **A frozen protocol.** `freeze` hashes the experiment, the cases and the grading code. Changing anything afterwards requires a written deviation (`DEVIATIONS.md`).
+- **Hidden acceptance.** The agent never sees the checks, answer keys or reference fixes.
+- **Interactive cases.** A simulated product owner holds requirements the task does not state and answers only what the agent asks — the setting where clarification and planning plugins claim to help.
+- **More than "it passed".** Mutation score of the agent's own tests, blind code review, cost, time, turns and product-owner round-trips.
+
+## First findings
+
+The repository started as a plugin (now [`examples/plugins/scientific-method`](examples/plugins/scientific-method)). Measuring it — and then [obra/superpowers](https://github.com/obra/superpowers) — is what turned it into this tool. On Claude Code with Sonnet 5.5, 2026-12-02 ([`results/`](results/)):
+
+| | One-shot cases (12, 26 runs each) | Interactive S1 (9 hidden requirements, 5 runs) | Cost vs. no plugin |
+|---|---|---|---|
+| no plugin | 26/26 | 8.8 / 9 | 1× |
+| scientific-method | 24/26 | 9.0 / 9 | 1.4× (one-shot) · 5.6× (S1) |
+| superpowers v7.0.2 | 24/26 | 9.0 / 9 | 1.2× (one-shot) · 13× (S1) |
+
+Neither plugin improved correctness or test strength beyond noise; both cost more. The misses were runs that diagnosed correctly and stopped to ask. Small samples — treat these as a first data point, and rerun with [`experiments/plugins-sonnet`](experiments/plugins-sonnet) (clone obra/superpowers to `~/src/superpowers` first).
 
 ## Install
 
-| Agent | Status |
-|---|---|
-| Claude Code | Supported and benchmarked |
-| OpenAI Codex CLI | Installable; **not tested yet** |
-| GitHub Copilot (CLI, VS Code agent mode) | Installable; **not tested yet** |
-| Pi | Installable; **not tested yet** |
-
-Every agent gets the same skills (`SKILL.md` with only `name` and `description`) and the same short bootstrap (`skills/using-empirical/bootstrap.md`), which makes the agent triage each coding task before touching code.
-
-### Claude Code
-
-```bash
-claude plugin marketplace add tatsumibruno/empirical
-claude plugin install empirical@tatsumibruno-empirical
-```
-
-The bootstrap comes from a `SessionStart` hook. To try it from a local clone without installing: `claude --plugin-dir /path/to/empirical`.
-
-### Codex, Copilot, Pi
-
-Clone the repo and run `install.sh` for your agent, either per project or for your user:
+Requires Node.js 20+ and the CLI of the agent you want to test. No npm dependencies.
 
 ```bash
 git clone https://github.com/tatsumibruno/empirical.git
-./empirical/install.sh --agent codex --dir /path/to/project
-./empirical/install.sh --agent copilot --dir /path/to/project
-./empirical/install.sh --agent pi --scope user
+cd empirical
+npm test                       # the tool's own tests (no model calls)
+node bin/empirical.js --help   # or: npm link → empirical --help
 ```
 
-| Agent | Skills go to (project / user) | Bootstrap goes to (project / user) |
-|---|---|---|
-| codex | `.agents/skills/` / `~/.agents/skills/` | `AGENTS.md` / `~/.codex/AGENTS.md` |
-| copilot | `.github/skills/` / `~/.copilot/skills/` | `.github/copilot-instructions.md` / `~/.copilot/copilot-instructions.md` |
-| pi | `.agents/skills/` / `~/.pi/agent/skills/` | `AGENTS.md` / `~/.pi/agent/AGENTS.md` |
+## Quick start
 
-The bootstrap is written between `<!-- empirical:begin -->` and `<!-- empirical:end -->`; the rest of the file is left alone. Re-run to update; add `--uninstall` to remove.
-
-Differences outside Claude Code:
-- **Blind peer review** (full level) uses a generic subagent on Codex and Copilot. Pi has no subagents, so the skill asks for a separate fresh `pi -p` session with read-only tools.
-- **Invoking a skill by hand:** `$using-empirical` (Codex), `/using-empirical` (Copilot), `/skill:using-empirical` (Pi).
-
-## Levels
-
-Before changing code the agent answers four questions silently: Do I know the cause? Is there a cheap assert? Is the change reversible? Is there a single plausible hypothesis?
-
-| Level | When | Flow |
-|---|---|---|
-| **micro** | 4 × yes | H/E/A block with a baseline, one notebook line |
-| **standard** | 1–2 × no | Experiment file: observations, one hypothesis, frozen asserts, verdict |
-| **full** | 3+ × no, irreversible, or high uncertainty | Standard + competing hypotheses, bisection, blind peer review |
-
-It starts at micro and escalates when a hypothesis is refuted or an assert fails twice. Simple, well-specified work stays micro, with no ceremony.
-
-### micro example
-
-```
-empirical: micro — cause known, unit test covers it
-H: Pagination skips the last item because the loop uses `< size - 1`
-E: change the bound to `< size`
-A: npm test -- page.test.js → "includes last item" passes
-Baseline: A failed before E? ✅
+```bash
+empirical init experiments/my-plugin       # writes experiment.json
+# edit: harness, model, arms (plugin_dir / install), cases, runs, budget, hypotheses
+empirical validate experiments/my-plugin   # harness found? plugins found? graders validated?
+empirical run experiments/my-plugin --pilot
+empirical freeze experiments/my-plugin     # then commit the folder
+empirical run experiments/my-plugin
+empirical score experiments/my-plugin      # mutation score + blind review
+empirical report experiments/my-plugin     # → RESULTS.md
 ```
 
-### standard example
+A minimal `experiment.json`:
 
-`.empirical/experiments/003-missing-orders.md`, abridged:
-
-```markdown
-# EXP-003: Orders missing between parse and persist
-Level: standard · Status: concluded · Date: 2026-12-02
-
-## Research question
-Why do orders with an empty `coupon` disappear before persist?
-
-## Observations
-- upload=32, parse=32, rules=8, persist=8 — stage logs, `npm start`
-- rules.js:18 filters rows with any empty value — added in a1b2c3d
-
-## Hypotheses
-- H1: If the "drop malformed rows" filter removes rows with empty optional fields,
-  then removing it yields rules=29, measured by stage logs. Refuted if rules stays at 8.
-
-## Protocol (frozen at 9f8e7d6)
-- Experiment type: incremental
-- Asserts: [binary] `npm start 2>&1 | grep 'stage=rules rows=29'` → match
-- Baseline: no match (rules=8)
-
-## Results
-Baseline: stage=rules rows=8 · After: stage=rules rows=29
-
-## Deviations from protocol
-None
-
-## Verdict
-- Verdict: confirmed
-- Learnings: required-field validation already logs rejections; the extra filter was silent.
+```json
+{
+  "name": "my-plugin",
+  "harness": "claude",
+  "model": "sonnet",
+  "arms": [{ "name": "none" }, { "name": "my-plugin", "plugin_dir": "~/src/my-plugin" }],
+  "cases": ["D1-two-causes", "L2-flaky-tests", "S1-refunds"],
+  "runs": 5,
+  "budget_usd": 30,
+  "hypotheses": [
+    { "id": "H1", "arm": "my-plugin", "metric": "score", "compare": "diff", "direction": "greater", "threshold": 0.1 },
+    { "id": "H2", "arm": "my-plugin", "metric": "cost_usd", "compare": "ratio", "direction": "less", "threshold": 2 }
+  ]
+}
 ```
 
-## Skills
+Metrics: `score` (0–1), `mutation` (%), `review` (1–5), `cost_usd`, `time_s`, `turns`, `po_replies`.
 
-| Skill | Role |
-|---|---|
-| `using-empirical` | Orchestrator: triage, levels, escalation |
-| `observing` | Collect facts with sources before asking or hypothesizing |
-| `inquiry` | Research question; ask the human only what passes a strict filter |
-| `forming-hypotheses` | Falsifiable hypotheses, competing ones, and the "expected result is wrong" hypothesis |
-| `designing-protocol` | Binary / threshold / observational asserts, baseline, bisection, freeze |
-| `running-experiment` | Minimal change, same asserts, raw results |
-| `analyzing-results` | Verdict, deviations, rerun all checkpoints |
-| `peer-review` | Blind review by the `blind-reviewer` agent (full level) |
-| `lab-notebook` | `.empirical/notebook.md` and `experiments/NNN-slug.md` |
+## Harnesses
 
-## Bench
+| Harness | One-shot | Interactive | Plugin loading | Cost | Status |
+|---|---|---|---|---|---|
+| `claude` (Claude Code) | ✓ | ✓ (`--resume`) | `plugin_dir` (`--plugin-dir`) or `install` | ✓ | tested |
+| `codex` (Codex CLI) | ✓ | — | `install` command | — | adapter written, **not tested** |
+| `copilot` (Copilot CLI) | ✓ | — | `install` command | — | adapter written, **not tested** |
+| `pi` | ✓ | — | `install` command | — | adapter written, **not tested** |
+| `command` | ✓ | — | — | fake | for tests and custom agents |
 
-`bench/` checks the method with the method: a small Node.js pipeline (`upload → parse → rules → persist`) with planted bugs, run with and without the plugin. See [`bench/README.md`](bench/README.md) and [`bench/RESULTS.md`](bench/RESULTS.md).
+Details and how to add one: [`docs/harnesses.md`](docs/harnesses.md).
 
-## Design
+## Cases
 
-Decisions and reasoning: [`docs/design.md`](docs/design.md).
+```bash
+empirical cases
+```
+
+13 cases on a small Node.js orders app: planted bugs (B, D), a negative control (C1), longer tasks (L: refactor, flaky suite, three-part feature) and an interactive feature with a simulated product owner (S1). Format and how to write your own: [`docs/case-format.md`](docs/case-format.md). The current set saturates on strong models (most arms score ~100 %); harder, calibrated cases are the main open work.
+
+## Method
+
+Why each step exists and how verdicts are computed: [`docs/method.md`](docs/method.md).
+
+## Repository layout
+
+```
+bin/empirical.js        CLI
+lib/                    experiment, cases, harness adapters, runner, protocol, stats, scoring, report
+cases/<id>/             case.json, task, setup, hidden checks, validation states
+apps/                   apps that cases start from
+experiments/            experiment definitions and their runs/results
+results/                write-ups of past studies
+examples/plugins/       scientific-method, the first plugin measured
+test/                   the tool's own tests
+```
 
 ## License
 

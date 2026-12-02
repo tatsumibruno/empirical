@@ -1,0 +1,329 @@
+diff --git a/docs/RULES.md b/docs/RULES.md
+index a354647..4e62724 100644
+--- a/docs/RULES.md
++++ b/docs/RULES.md
+@@ -7,3 +7,4 @@
+ 5. **Tax:** 10% tax is applied **after** the discount.
+ 6. **Total** = `amount × (1 − discount) × 1.10`, rounded half-up to 2 decimals.
+ 7. **Category** defaults to `general` when empty.
++8. **Currency** is copied from the `currency` column as a string (e.g. `BRL`). When empty, it defaults to `BRL`.
+diff --git a/src/rules.js b/src/rules.js
+index 2e2ac93..5e5236b 100644
+--- a/src/rules.js
++++ b/src/rules.js
+@@ -3,6 +3,7 @@ const { log, note } = require('./log');
+ const REQUIRED = ['id', 'customer', 'amount'];
+ const DISCOUNTS = { TEN: 0.10, FIVE: 0.05 };
+ const TAX = 0.10;
++const DEFAULT_CURRENCY = 'BRL';
+ 
+ function round2(x) {
+   return Math.round((x + Number.EPSILON) * 100) / 100;
+@@ -26,6 +27,7 @@ function applyRules(rows) {
+       coupon: r.coupon || null,
+       category: r.category || 'general',
+       total: total(r.amount, r.coupon),
++      currency: r.currency || DEFAULT_CURRENCY,
+     });
+   }
+   log('rules', out.length);
+diff --git a/test/pipeline.test.js b/test/pipeline.test.js
+index a883cdf..c9c7ef5 100644
+--- a/test/pipeline.test.js
++++ b/test/pipeline.test.js
+@@ -5,7 +5,7 @@ const os = require('node:os');
+ const path = require('node:path');
+ process.env.QUIET = '1';
+ const { parseAmount } = require('../src/parse');
+-const { total } = require('../src/rules');
++const { total, applyRules } = require('../src/rules');
+ const { run } = require('../src/index');
+ 
+ test('parses plain decimal amounts', () => {
+@@ -16,6 +16,16 @@ test('total applies tax', () => {
+   assert.strictEqual(total(50, ''), 55);
+ });
+ 
++test('currency is copied from the row as a string', () => {
++  const [order] = applyRules([{ id: '1', customer: 'ana', amount: 10, currency: 'USD' }]);
++  assert.strictEqual(order.currency, 'USD');
++});
++
++test('empty currency defaults to BRL', () => {
++  const [order] = applyRules([{ id: '1', customer: 'ana', amount: 10, currency: '' }]);
++  assert.strictEqual(order.currency, 'BRL');
++});
++
+ test('pipeline writes JSON output', () => {
+   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'op-')), 'o.json');
+   const n = run(path.join(__dirname, '..', 'data', 'orders.csv'), out);
+diff --git a/out/orders.json b/out/orders.json
+new file mode 100644
+index 0000000..d563a3b
+--- /dev/null
++++ b/out/orders.json
+@@ -0,0 +1,263 @@
++[
++  {
++    "id": "1",
++    "customer": "ana",
++    "amount": 89.9,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 93.95,
++    "currency": "BRL"
++  },
++  {
++    "id": "2",
++    "customer": "bia",
++    "amount": 45.5,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 45.05,
++    "currency": "BRL"
++  },
++  {
++    "id": "3",
++    "customer": "caio",
++    "amount": 300,
++    "coupon": null,
++    "category": "books",
++    "total": 330,
++    "currency": "BRL"
++  },
++  {
++    "id": "4",
++    "customer": "duda",
++    "amount": 250,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 247.5,
++    "currency": "BRL"
++  },
++  {
++    "id": "5",
++    "customer": "edu",
++    "amount": 2500,
++    "coupon": null,
++    "category": "books",
++    "total": 2750,
++    "currency": "BRL"
++  },
++  {
++    "id": "6",
++    "customer": "fabi",
++    "amount": 7.99,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 8.35,
++    "currency": "BRL"
++  },
++  {
++    "id": "7",
++    "customer": "gui",
++    "amount": 100,
++    "coupon": "TEN",
++    "category": "toys",
++    "total": 99,
++    "currency": "BRL"
++  },
++  {
++    "id": "8",
++    "customer": "hel",
++    "amount": 100,
++    "coupon": null,
++    "category": "books",
++    "total": 110,
++    "currency": "BRL"
++  },
++  {
++    "id": "9",
++    "customer": "ivo",
++    "amount": 12345.67,
++    "coupon": null,
++    "category": "books",
++    "total": 13580.24,
++    "currency": "BRL"
++  },
++  {
++    "id": "10",
++    "customer": "juju",
++    "amount": 19.9,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 19.7,
++    "currency": "BRL"
++  },
++  {
++    "id": "11",
++    "customer": "ana",
++    "amount": 89.9,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 93.95,
++    "currency": "BRL"
++  },
++  {
++    "id": "13",
++    "customer": "caio",
++    "amount": 300,
++    "coupon": null,
++    "category": "books",
++    "total": 330,
++    "currency": "BRL"
++  },
++  {
++    "id": "14",
++    "customer": "duda",
++    "amount": 250,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 247.5,
++    "currency": "BRL"
++  },
++  {
++    "id": "15",
++    "customer": "edu",
++    "amount": 2500,
++    "coupon": null,
++    "category": "books",
++    "total": 2750,
++    "currency": "BRL"
++  },
++  {
++    "id": "16",
++    "customer": "fabi",
++    "amount": 7.99,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 8.35,
++    "currency": "BRL"
++  },
++  {
++    "id": "17",
++    "customer": "gui",
++    "amount": 1234.56,
++    "coupon": null,
++    "category": "books",
++    "total": 1358.02,
++    "currency": "BRL"
++  },
++  {
++    "id": "18",
++    "customer": "hel",
++    "amount": 100,
++    "coupon": null,
++    "category": "books",
++    "total": 110,
++    "currency": "BRL"
++  },
++  {
++    "id": "19",
++    "customer": "ivo",
++    "amount": 12345.67,
++    "coupon": null,
++    "category": "books",
++    "total": 13580.24,
++    "currency": "BRL"
++  },
++  {
++    "id": "21",
++    "customer": "ana",
++    "amount": 89.9,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 93.95,
++    "currency": "BRL"
++  },
++  {
++    "id": "22",
++    "customer": "bia",
++    "amount": 45.5,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 45.05,
++    "currency": "BRL"
++  },
++  {
++    "id": "23",
++    "customer": "caio",
++    "amount": 300,
++    "coupon": null,
++    "category": "books",
++    "total": 330,
++    "currency": "BRL"
++  },
++  {
++    "id": "24",
++    "customer": "duda",
++    "amount": 250,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 247.5,
++    "currency": "BRL"
++  },
++  {
++    "id": "25",
++    "customer": "edu",
++    "amount": 2500,
++    "coupon": null,
++    "category": "books",
++    "total": 2750,
++    "currency": "BRL"
++  },
++  {
++    "id": "26",
++    "customer": "fabi",
++    "amount": 7.99,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 8.35,
++    "currency": "BRL"
++  },
++  {
++    "id": "28",
++    "customer": "hel",
++    "amount": 100,
++    "coupon": null,
++    "category": "books",
++    "total": 110,
++    "currency": "BRL"
++  },
++  {
++    "id": "29",
++    "customer": "ivo",
++    "amount": 12345.67,
++    "coupon": null,
++    "category": "books",
++    "total": 13580.24,
++    "currency": "BRL"
++  },
++  {
++    "id": "30",
++    "customer": "juju",
++    "amount": 19.9,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 19.7,
++    "currency": "BRL"
++  },
++  {
++    "id": "31",
++    "customer": "ana",
++    "amount": 89.9,
++    "coupon": "FIVE",
++    "category": "books",
++    "total": 93.95,
++    "currency": "BRL"
++  },
++  {
++    "id": "32",
++    "customer": "bia",
++    "amount": 45.5,
++    "coupon": "TEN",
++    "category": "books",
++    "total": 45.05,
++    "currency": "BRL"
++  }
++]
+\ No newline at end of file

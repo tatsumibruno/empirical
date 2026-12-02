@@ -1,0 +1,43 @@
+{
+  "arm": "none",
+  "case": "B1-comma-decimal",
+  "run": 1,
+  "label": "main",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0118,
+  "po_cost_usd": 0,
+  "time_s": 33,
+  "turns": 17,
+  "po_replies": 0,
+  "skills": [],
+  "error": null,
+  "workspace": ".work/main/none.B1-comma-decimal.1",
+  "mutation": 67,
+  "mutation_detail": {
+    "baseline_ok": true,
+    "files": [
+      "src/parse.js"
+    ],
+    "sites": 3,
+    "mutants": 3,
+    "killed": 2,
+    "score": 67,
+    "survivors": [
+      "src/parse.js:10 '>'\u2192'>='"
+    ]
+  },
+  "review": 3.8,
+  "review_detail": {
+    "correctness_risk": 3,
+    "design": 4,
+    "tests": 3,
+    "readability": 4,
+    "scope": 5,
+    "notes": "The separator logic fixes the mixed-separator cases ('1.234,56', '1,234.56', '89,90') but still misreads single-separator and multi-dot inputs such as '1.234' (Brazilian thousands), '1,234' and '1.234.567', and parseFloat still accepts malformed input silently. The tests cover only well-formed positive cases, with no edge or failure cases and no check on order 17 end to end.",
+    "mean": 3.8
+  }
+}

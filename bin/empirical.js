@@ -20,6 +20,7 @@ usage:
   empirical validate <exp>                  check the experiment and validate every case's grader
   empirical validate-case <case-dir>        validate one case's grader
   empirical freeze <exp>                    hash the protocol into PROTOCOL.lock.json
+  empirical deviate <exp> "reason"          record a change made after the freeze, then re-freeze
   empirical run <exp> [--pilot]             run all arms × cases × runs (main run needs a freeze)
         [--runs N] [--jobs N] [--force] [--deviation "reason"]
   empirical score <exp> [--pilot]           add mutation score and blind review to each run
@@ -109,6 +110,16 @@ async function main() {
       const lock = freeze(x);
       console.log(`frozen ${Object.keys(lock.files).length} files → ${path.join(x.dir, 'PROTOCOL.lock.json')} (${lock.hash.slice(0, 12)})`);
       console.log('commit the experiment folder now, so the freeze is visible in history.');
+      break;
+    }
+    case 'deviate': {
+      const x = loadExperiment(path.resolve(target));
+      const reason = rest.join(' ').trim();
+      if (!reason) throw new Error('usage: empirical deviate <exp> "reason"');
+      const v = verify(x);
+      if (!v.frozen) throw new Error('nothing to deviate from: the protocol is not frozen');
+      deviate(x, reason, v.changed);
+      console.log(`recorded in DEVIATIONS.md (${v.changed.length ? v.changed.join(', ') : 'no file changes'}); protocol re-frozen`);
       break;
     }
     case 'run': {

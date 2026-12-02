@@ -1,3 +1,5 @@
+> Historical notes from the bench that preceded the CLI (2026-12-02). Commands below refer to the old `bench/run.sh`; use `empirical` now. Case details are current.
+
 # Bench
 
 Checks whether an agent **with** `empirical` does better than **without** it, and serves as a regression suite for the skills.

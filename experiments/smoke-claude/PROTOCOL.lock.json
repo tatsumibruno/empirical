@@ -1,5 +1,5 @@
 {
-  "hash": "afb7a62c66734565ecd334b4d063e7291a44e8e2887e6b2f69ba29452fbaa1f1",
+  "hash": "59461b160bce27e9693a583fac9eac789a55aa55cd17462fee590aa1a564ea00",
   "files": {
     "apps/orders-pipeline/README.md": "023d9316fe8e9e880d89e634bfe19fe5751207a0ddecda9e03781625b67abed9",
     "apps/orders-pipeline/data/orders.csv": "70878632c257070b667a699c260bfbac6cbef18f8f672a78dcc729d50d6a26a7",
@@ -30,11 +30,11 @@
     "lib/cases.js": "36fd4e5b7dfd6052f184bfb1714691ac8f830f38875b500da77cc0a40b403c74",
     "lib/harness.js": "46d9b9caa6599fd2fb509c8c9b4fe4c59cfb21fab790d1a4ce5b35968e8ec774",
     "lib/mutate.js": "b7805f93924266dc290cb017bc1d4e3cde1fd35a5e72a2ff57c232085d66b918",
-    "lib/report.js": "8ae5deba11e139e5b69a4fb2122a12cb697e9349647b134f0fde8b6463ae9789",
+    "lib/report.js": "e00fd55801848148e802400dadb7f3cbc22960de0ccb3e8d77b1ffe3b3b6b5ac",
     "lib/review.js": "b660206defc40d16aa413a71afcfc0ae0bd66856069fc0a4d5490d3cfe4a9b27",
-    "lib/runner.js": "27ddd4952c4fc35cc3cb35049d783f57144cc775bca9b781b7ce9119fde186ee",
-    "lib/score.js": "8844f088f0401b254a3640c44f106a86cc6ac708ffb4ac3f73687d8a845f7772",
+    "lib/runner.js": "b1092be451b3cf852d71eb40f3bd8ddf66c0926b404bf88cee9f4146625bd3ba",
+    "lib/score.js": "9f620098bd5e5f867888256b5f1c46061e264d7607d9ec6dd6a087164c5d0709",
     "lib/stats.js": "07f93b5566cbf6f5c21a73a40ded78ff230fcc52cfc7ef0ee3badeb78687aaeb"
   },
-  "frozen_at": "2026-12-02T15:39:25.165Z"
+  "frozen_at": "2026-12-02T15:43:15.930Z"
 }

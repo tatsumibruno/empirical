@@ -1,11 +1,20 @@
 {
-  "name": "empirical",
-  "displayName": "Empirical",
-  "version": "0.1.0",
-  "description": "Scientific-method skills for coding agents: observe, ask only what matters, form falsifiable hypotheses, freeze the protocol, experiment, and analyze.",
-  "author": { "name": "Bruno Tatsumi", "url": "https://github.com/tatsumibruno" },
-  "homepage": "https://github.com/tatsumibruno/empirical",
+  "name": "scientific-method",
+  "displayName": "Scientific Method",
+  "version": "0.2.0",
+  "description": "Example plugin evaluated with empirical: scientific-method skills for coding agents (observe, ask only what matters, falsifiable hypotheses, frozen protocol, experiment, analysis). Benchmarks found no accuracy gain over plain Claude Code; kept as a reference subject.",
+  "author": {
+    "name": "Bruno Tatsumi",
+    "url": "https://github.com/tatsumibruno"
+  },
+  "homepage": "https://github.com/tatsumibruno/empirical/tree/main/examples/plugins/scientific-method",
   "repository": "https://github.com/tatsumibruno/empirical",
   "license": "MIT",
-  "keywords": ["scientific-method", "debugging", "hypothesis", "tdd", "methodology"]
+  "keywords": [
+    "scientific-method",
+    "debugging",
+    "hypothesis",
+    "tdd",
+    "methodology"
+  ]
 }

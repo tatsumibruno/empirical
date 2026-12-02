@@ -1,0 +1,50 @@
+{
+  "arm": "none",
+  "case": "C1-add-field",
+  "run": 2,
+  "label": "main",
+  "harness": "claude",
+  "model": "haiku",
+  "score": 1,
+  "token": "PASS",
+  "regression_ok": null,
+  "cost_usd": 0.0122,
+  "po_cost_usd": 0,
+  "time_s": 27,
+  "turns": 23,
+  "po_replies": 0,
+  "skills": [],
+  "error": null,
+  "workspace": ".work/main/none.C1-add-field.2",
+  "mutation": 38,
+  "mutation_detail": {
+    "baseline_ok": true,
+    "files": [
+      "src/rules.js"
+    ],
+    "sites": 13,
+    "mutants": 13,
+    "killed": 5,
+    "score": 38,
+    "survivors": [
+      "src/rules.js:8 '+'\u2192'-'",
+      "src/rules.js:8 'Math.round('\u2192'Math.floor('",
+      "src/rules.js:13 '-'\u2192'+'",
+      "src/rules.js:19 '||'\u2192'&&'",
+      "src/rules.js:19 '||'\u2192'&&'",
+      "src/rules.js:21 '>'\u2192'>='",
+      "src/rules.js:26 '||'\u2192'&&'",
+      "src/rules.js:27 '||'\u2192'&&'"
+    ]
+  },
+  "review": 4,
+  "review_detail": {
+    "correctness_risk": 3,
+    "design": 4,
+    "tests": 3,
+    "readability": 5,
+    "scope": 5,
+    "notes": "The `r.currency || 'BRL'` fallback follows the existing `category` pattern, but it does not trim whitespace-only cells or validate codes, so a cell like \" \" would be kept as-is. The test covers a populated cell, an empty cell, and a ragged short row, but not a header without a currency column or whitespace or lowercase codes. The diff is tightly scoped to the request.",
+    "mean": 4
+  }
+}

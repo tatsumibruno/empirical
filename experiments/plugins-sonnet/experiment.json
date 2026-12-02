@@ -1,0 +1,29 @@
+{
+  "name": "plugins-sonnet",
+  "question": "Do superpowers or scientific-method make Claude Code (Sonnet) deliver more correct work, with better tests, than no plugin? Reproduces the 2026-12-02 study in results/.",
+  "harness": "claude",
+  "model": "sonnet",
+  "arms": [
+    { "name": "none" },
+    { "name": "superpowers", "plugin_dir": "~/src/superpowers" },
+    { "name": "scientific-method", "plugin_dir": "../../examples/plugins/scientific-method" }
+  ],
+  "baseline": "none",
+  "cases_dir": "../../cases",
+  "cases": ["D1-two-causes", "D2-misleading-premise", "D3-intermittent-duplicates", "D4-subtle-oracle", "L1-refactor-cents", "L2-flaky-tests", "L3-multi-part-feature", "S1-refunds"],
+  "runs": 5,
+  "pilot_runs": 1,
+  "jobs": 6,
+  "budget_usd": 150,
+  "po_model": "haiku",
+  "max_po_replies": 12,
+  "reviewer_model": "sonnet",
+  "hypotheses": [
+    { "id": "H1", "arm": "superpowers", "metric": "score", "compare": "diff", "direction": "greater", "threshold": 0.1, "note": "10 points more correct" },
+    { "id": "H2", "arm": "superpowers", "metric": "mutation", "compare": "diff", "direction": "greater", "threshold": 20, "note": "tests catch 20 points more mutants" },
+    { "id": "H3", "arm": "superpowers", "metric": "cost_usd", "compare": "ratio", "direction": "less", "threshold": 2, "note": "less than 2x the cost" },
+    { "id": "H4", "arm": "scientific-method", "metric": "score", "compare": "diff", "direction": "greater", "threshold": 0.1 },
+    { "id": "H5", "arm": "scientific-method", "metric": "mutation", "compare": "diff", "direction": "greater", "threshold": 20 },
+    { "id": "H6", "arm": "scientific-method", "metric": "cost_usd", "compare": "ratio", "direction": "less", "threshold": 2 }
+  ]
+}

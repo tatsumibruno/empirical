@@ -12,7 +12,7 @@ On a larger, vaguely specified feature where the requester holds unstated requir
 - Task (`task.md`): add refunds and a monthly report by category, with a fixed CLI surface and output shape; "ask me if anything is unclear".
 - Hidden spec (`spec-hidden.md`): 9 requirements R1–R9, most not derivable from the task or the code.
 - Product owner simulator (`po-prompt.md`): Claude Haiku with the hidden spec. Answers only what is asked; on open questions ("any edge cases?") reveals at most 3 undiscussed rules; approves plans consistent with the spec, corrects inconsistent ones; replies `<<DONE>>` when the agent reports completion without asking anything.
-- Loop: the agent's final message of each turn goes to the PO; the PO's reply is sent back with `--resume`. At most 5 PO replies. Identical for every arm.
+- Loop: the agent's final message of each turn goes to the PO; the PO's reply is sent back with `--resume`. At most 12 PO replies (5 before D2). Identical for every arm.
 - Arms: `without` (no plugin), `superpowers` (obra/superpowers v7.0.2, commit 22f0b46), `empirical` (this repo). Model: Sonnet 5.5. PO: Haiku 5.5.
 - Runs: pilot 1 per arm (mechanism check only, not scored in the results); then 5 per arm.
 
@@ -37,3 +37,6 @@ On a larger, vaguely specified feature where the requester holds unstated requir
 ## Deviations
 
 - **D1 (before any agent run):** M4's reviewer also receives `spec-hidden.md` as the product requirements. Reason: when validating the tools on the reference implementation, the reviewer flagged R6 (fully refunded orders left out) as a bug, which would penalize the arms that followed the real requirements.
+- **D2 (after the pilot):** PO reply limit raised from 5 to 12 for every arm. Reason: in the pilot, superpowers used all 5 replies on its brainstorm → approved design → written plan cycle and was cut off before writing code; the limit measured the cap, not the plugin. The other arms finished in 2–3 replies.
+- **D3 (after the pilot):** the acceptance suite accepts money and counts as numbers or numeric strings. Reason: the task's sample shows `300.00`, and the PO told one agent to print two decimals; a string answer is a valid reading of the request.
+- **D4 (after the pilot):** fixed a runner bug that copied the app into `<workspace>/app/` instead of the workspace root; pilot scores were computed by hand on `app/`. The pilot is not part of the results.

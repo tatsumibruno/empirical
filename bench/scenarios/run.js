@@ -4,7 +4,7 @@
 //
 // Usage:
 //   node bench/scenarios/run.js --scenario refunds --arm without|superpowers|empirical \
-//     [--runs 1] [--start 1] [--model sonnet] [--po-model haiku] [--max-po 5] \
+//     [--runs 1] [--start 1] [--model sonnet] [--po-model haiku] [--max-po 12] \
 //     [--plugin-dir DIR] [--out DIR] [--work DIR]
 //
 // Environment: CLAUDE_BIN (default: claude).
@@ -27,7 +27,7 @@ const runs = Number(args.runs || 1);
 const start = Number(args.start || 1);
 const model = args.model || 'sonnet';
 const poModel = args['po-model'] || 'haiku';
-const maxPo = Number(args['max-po'] || 5);
+const maxPo = Number(args['max-po'] || 12);
 const out = path.resolve(args.out || path.join(REPO, 'bench', 'runs', `s1-${Date.now()}`));
 const work = path.resolve(args.work || fs.mkdtempSync(path.join(os.tmpdir(), 's1-work-')));
 const pluginDir = args['plugin-dir'] || (arm === 'empirical' ? REPO : null);
@@ -92,7 +92,7 @@ for (let n = start; n < start + runs; n += 1) {
   const ws = path.join(work, name);
   fs.rmSync(ws, { recursive: true, force: true });
   fs.mkdirSync(ws, { recursive: true });
-  sh('cp', ['-R', path.join(SCEN_DIR, 'app', '.'), ws]);
+  sh('cp', ['-R', `${path.join(SCEN_DIR, 'app')}/.`, ws]);
   sh('git', ['init', '-q'], { cwd: ws });
   sh('git', ['add', '-A'], { cwd: ws });
   sh('git', ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'orders service'], { cwd: ws });

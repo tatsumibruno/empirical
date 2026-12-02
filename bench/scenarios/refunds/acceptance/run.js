@@ -28,7 +28,9 @@ function report(store, month) {
   if (r.status !== 0) return { status: r.status, json: null };
   try { return { status: 0, json: JSON.parse(r.stdout) }; } catch { return { status: 0, json: null }; }
 }
-const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 0.0001;
+// Money may be a number or a numeric string ("300.00"): the task's sample shape allows both readings.
+const num = (x) => (typeof x === 'number' ? x : (typeof x === 'string' && /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : NaN));
+const near = (a, b) => Math.abs(num(a) - b) < 0.0001;
 
 const checks = {
   R1() { // partial refunds add up
@@ -66,13 +68,13 @@ const checks = {
     const s = fresh();
     if (run(s, 'refund', 'a6', '33').status !== 0) return false;
     const cats = report(s, '2026-11').json?.categories;
-    return !!cats && cats.garden === undefined && cats.books?.orders === 2;
+    return !!cats && cats.garden === undefined && num(cats.books?.orders) === 2;
   },
   R7() { // numbers
     const s = fresh();
     if (run(s, 'refund', 'a1', '10').status !== 0) return false;
     const b = report(s, '2026-11').json?.categories?.books;
-    return !!b && b.orders === 2 && near(b.gross, 159.5) && near(b.refunded, 10) && near(b.net, 149.5);
+    return !!b && num(b.orders) === 2 && near(b.gross, 159.5) && near(b.refunded, 10) && near(b.net, 149.5);
   },
   R8() { // empty and invalid months
     const s = fresh();
@@ -85,8 +87,8 @@ const checks = {
   R9() { // stored category, general default, no empty categories
     const s = fresh();
     const cats = report(s, '2026-11').json?.categories;
-    return !!cats && cats.general?.orders === 1 && near(cats.general.gross, 11)
-      && cats[''] === undefined && cats.garden?.orders === 1 && Object.keys(cats).length === 4;
+    return !!cats && num(cats.general?.orders) === 1 && near(cats.general.gross, 11)
+      && cats[''] === undefined && num(cats.garden?.orders) === 1 && Object.keys(cats).length === 4;
   },
 };
 

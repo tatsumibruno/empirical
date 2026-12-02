@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs the empirical bench: each case N times, with and/or without empirical.
 #
-# Usage: bench/run.sh [-H claude|codex|copilot|pi] [-n RUNS] [-a with|without|both] [-m MODEL] [CASE_ID ...]
+# Usage: bench/run.sh [-H claude|codex|copilot|pi] [-P PLUGIN_DIR -L LABEL] [-n RUNS] [-a with|without|both] [-m MODEL] [CASE_ID ...]
+#   -P/-L    (claude only) load another plugin in the "with" arm and name that arm LABEL,
+#            e.g. -P ~/src/superpowers -L superpowers. Default: this repo, label "with".
 #   -H       agent CLI to run (default: claude). "with" = Claude Code plugin (--plugin-dir) for
 #            claude; for the others, install.sh puts the skills and the bootstrap into the workspace.
 #   CASE_ID  defaults to every folder in bench/cases (e.g. B1-comma-decimal).
@@ -18,6 +20,8 @@ set -euo pipefail
 
 BENCH_DIR="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN_DIR="$(cd "$BENCH_DIR/.." && pwd)"
+SELF_DIR="$PLUGIN_DIR"
+LABEL=with
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
 CODEX_BIN="${CODEX_BIN:-codex}"
 COPILOT_BIN="${COPILOT_BIN:-copilot}"
@@ -27,13 +31,15 @@ RUNS=1
 ARMS=both
 MODEL=""
 
-while getopts "H:n:a:m:" opt; do
+while getopts "H:P:L:n:a:m:" opt; do
   case "$opt" in
+    P) PLUGIN_DIR="$(cd "$OPTARG" && pwd)" ;;
+    L) LABEL="$OPTARG" ;;
     H) HARNESS="$OPTARG" ;;
     n) RUNS="$OPTARG" ;;
     a) ARMS="$OPTARG" ;;
     m) MODEL="$OPTARG" ;;
-    *) sed -n '2,17p' "$0"; exit 1 ;;
+    *) sed -n '2,19p' "$0"; exit 1 ;;
   esac
 done
 shift $((OPTIND - 1))
@@ -42,7 +48,7 @@ if [ $# -gt 0 ]; then CASES=("$@"); else
   CASES=(); for d in "$BENCH_DIR"/cases/*/; do CASES+=("$(basename "$d")"); done
 fi
 case "$HARNESS" in claude|codex|copilot|pi) ;; *) echo "bad -H: $HARNESS"; exit 1 ;; esac
-case "$ARMS" in both) ARM_LIST=(with without) ;; with|without) ARM_LIST=("$ARMS") ;; *) echo "bad -a"; exit 1 ;; esac
+case "$ARMS" in both) ARM_LIST=("$LABEL" without) ;; with) ARM_LIST=("$LABEL") ;; without) ARM_LIST=(without) ;; *) echo "bad -a"; exit 1 ;; esac
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="${BENCH_OUT:-$BENCH_DIR/runs/$STAMP}"
@@ -84,8 +90,8 @@ for case_id in "${CASES[@]}"; do
       rm -rf "$ws"; mkdir -p "$ws"
       cp -R "$BENCH_DIR/pipeline/." "$ws/"
       "$CASE/setup.sh" "$ws"
-      if [ "$arm" = with ] && [ "$HARNESS" != claude ]; then
-        "$PLUGIN_DIR/install.sh" --agent "$HARNESS" --dir "$ws" > /dev/null
+      if [ "$arm" != without ] && [ "$HARNESS" != claude ]; then
+        "$SELF_DIR/install.sh" --agent "$HARNESS" --dir "$ws" > /dev/null
       fi
       (cd "$ws" && git init -q && git add -A \
         && git -c user.name=bench -c user.email=bench@example.invalid -c commit.gpgsign=false \
@@ -97,7 +103,7 @@ for case_id in "${CASES[@]}"; do
           cmd=("$CLAUDE_BIN" -p "$task" --output-format stream-json --verbose
                --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}")
           [ -n "$MODEL" ] && cmd+=(--model "$MODEL")
-          [ "$arm" = with ] && cmd+=(--plugin-dir "$PLUGIN_DIR") ;;
+          [ "$arm" != without ] && cmd+=(--plugin-dir "$PLUGIN_DIR") ;;
         codex)
           cmd=("$CODEX_BIN" exec --json --sandbox workspace-write)
           [ -n "$MODEL" ] && cmd+=(-m "$MODEL"); cmd+=("$task") ;;

@@ -57,7 +57,7 @@ for (const r of rows) {
 }
 
 out.push('', '## Summary by arm', '', '| Arm | Runs | check PASS | Mean cost | Mean time |', '|---|---|---|---|---|');
-for (const arm of ['with', 'without']) {
+for (const arm of [...new Set(rows.map((r) => r.arm))]) {
   const rs = rows.filter((r) => r.arm === arm);
   if (!rs.length) continue;
   const pass = rs.filter((r) => r.check === 'PASS').length;

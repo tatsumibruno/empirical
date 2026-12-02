@@ -36,4 +36,4 @@ On a larger, vaguely specified feature where the requester holds unstated requir
 
 ## Deviations
 
-None yet.
+- **D1 (before any agent run):** M4's reviewer also receives `spec-hidden.md` as the product requirements. Reason: when validating the tools on the reference implementation, the reviewer flagged R6 (fully refunded orders left out) as a bug, which would penalize the arms that followed the real requirements.

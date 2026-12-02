@@ -1,0 +1,10 @@
+{
+  "name": "orders-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orders service: CSV import pipeline, JSON store and CLI.",
+  "scripts": {
+    "start": "node src/index.js data/orders.csv out/orders.json",
+    "test": "node --test test/*.test.js"
+  }
+}

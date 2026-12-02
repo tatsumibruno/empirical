@@ -1,0 +1,7 @@
+id;customer;amount;coupon;category;currency;date
+a1;xavier;100.00;;books;BRL;2026-11-03
+a2;yara;50.00;TEN;books;BRL;2026-11-10
+a3;zeca;200.00;;toys;BRL;2026-11-20
+a4;alba;10.00;;;BRL;2026-11-25
+a5;bento;80.00;;books;BRL;2026-10-05
+a6;celia;30.00;;garden;BRL;2026-11-12

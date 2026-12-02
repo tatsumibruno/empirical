@@ -70,14 +70,14 @@ If the baseline did not fail (❌) for a bug fix, you did not reproduce the bug:
 
 | Step | Skill |
 |---|---|
-| Collect facts | `empirical:observing` |
-| Research question, questions to the human, assumptions | `empirical:inquiry` |
-| Falsifiable hypotheses | `empirical:forming-hypotheses` |
-| Asserts, baseline, freeze | `empirical:designing-protocol` |
-| Minimal change, run asserts | `empirical:running-experiment` |
-| Verdict, deviations, next step | `empirical:analyzing-results` |
-| Blind review (full) | `empirical:peer-review` |
-| Record everything | `empirical:lab-notebook` |
+| Collect facts | `observing` |
+| Research question, questions to the human, assumptions | `inquiry` |
+| Falsifiable hypotheses | `forming-hypotheses` |
+| Asserts, baseline, freeze | `designing-protocol` |
+| Minimal change, run asserts | `running-experiment` |
+| Verdict, deviations, next step | `analyzing-results` |
+| Blind review (full) | `peer-review` |
+| Record everything | `lab-notebook` |
 
 ## Red flags
 
@@ -89,5 +89,5 @@ If the baseline did not fail (❌) for a bug fix, you did not reproduce the bug:
 
 ## Hand-off
 
-- micro → do the H/E/A cycle, then `empirical:lab-notebook` to log one line.
-- standard / full → `empirical:observing`.
+- micro → do the H/E/A cycle, then `lab-notebook` to log one line.
+- standard / full → `observing`.

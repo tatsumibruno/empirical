@@ -23,7 +23,7 @@ Prefer binary. Use threshold for performance. Use observational only when the ot
 
 Every assert is run **before** the change. Record the expected baseline:
 
-- Bug: the assert **fails** before the change. If it passes, you have not reproduced the bug — go back to `empirical:observing`.
+- Bug: the assert **fails** before the change. If it passes, you have not reproduced the bug — go back to `observing`.
 - Feature: the assert fails because the behavior does not exist yet.
 - Performance: the baseline is the current measurement, taken under the same conditions as the after-run.
 
@@ -60,4 +60,4 @@ After freezing, any change to asserts, thresholds, scope or criteria is a **devi
 
 ## Hand-off
 
-→ `empirical:running-experiment`.
+→ `running-experiment`.

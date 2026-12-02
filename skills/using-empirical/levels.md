@@ -42,8 +42,8 @@ Baseline: A failed before E? ✅
 
 **Flow:** standard, plus:
 - 2–4 competing hypotheses, each with what would distinguish it from the others.
-- Bisection across stage boundaries (`empirical:designing-protocol` → `bisection.md`).
-- Blind peer review before concluding (`empirical:peer-review`).
+- Bisection across stage boundaries (`designing-protocol` → `bisection.md`).
+- Blind peer review before concluding (`peer-review`).
 
 **Example triggers:**
 - "The ETL sometimes loses a batch after a retry" — intermittent, multi-stage, infra involved.

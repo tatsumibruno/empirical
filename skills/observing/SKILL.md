@@ -9,7 +9,7 @@ You cannot hypothesize well about what you have not looked at. Collect facts fir
 
 ## Do
 
-1. **Open the experiment file.** If none exists, create `.empirical/experiments/NNN-slug.md` from the `empirical:lab-notebook` template and set `Status: draft`.
+1. **Open the experiment file.** If none exists, create `.empirical/experiments/NNN-slug.md` from the `lab-notebook` template and set `Status: draft`.
 2. **Check the notebook** for related experiments and refuted hypotheses.
 3. **Reproduce the symptom** if at all possible. A reproduction is the most valuable observation. Record the exact command and output.
 4. **Read the relevant code** — entry point, the path the data takes, the place the symptom shows up.
@@ -34,7 +34,7 @@ Under `## Observations`, one bullet per fact, **with its source**:
 
 ## If you cannot observe enough
 
-Missing logs, no metrics, no way to see inside a stage? The first experiment is **instrumentation**: add logging/counters, with its own small protocol ("after adding the counter, each stage logs its row count"). See `empirical:designing-protocol`.
+Missing logs, no metrics, no way to see inside a stage? The first experiment is **instrumentation**: add logging/counters, with its own small protocol ("after adding the counter, each stage logs its row count"). See `designing-protocol`.
 
 ## Red flags
 
@@ -46,5 +46,5 @@ Missing logs, no metrics, no way to see inside a stage? The first experiment is 
 
 ## Hand-off
 
-- Open questions remain that only the human can answer → `empirical:inquiry`.
-- Otherwise → `empirical:forming-hypotheses` (you may still run `inquiry` to write the research question and assumptions).
+- Open questions remain that only the human can answer → `inquiry`.
+- Otherwise → `forming-hypotheses` (you may still run `inquiry` to write the research question and assumptions).

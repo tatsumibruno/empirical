@@ -55,4 +55,4 @@ Append one line to the index table:
 
 ## Hand-off
 
-Return to whichever skill called you. After a concluded experiment, triage the next task with `empirical:using-empirical`.
+Return to whichever skill called you. After a concluded experiment, triage the next task with `using-empirical`.

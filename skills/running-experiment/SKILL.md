@@ -9,13 +9,13 @@ Change as little as possible, measure exactly as planned, record what happened.
 
 ## Preconditions
 
-- Experiment file has `Status: frozen` with a commit SHA or hash. If not → `empirical:designing-protocol`.
+- Experiment file has `Status: frozen` with a commit SHA or hash. If not → `designing-protocol`.
 - You know the experiment type: disposable or incremental.
 
 ## Steps
 
 1. **Baseline first.** Run every assert from the protocol **before** changing code. Paste commands and raw output under `## Results` → `Baseline`.
-   - Bug: the assert must fail. If it passes, stop: the problem is not reproduced. Record it and go back to `empirical:observing`.
+   - Bug: the assert must fail. If it passes, stop: the problem is not reproduced. Record it and go back to `observing`.
 2. **Isolate disposable experiments.** `git switch -c exp/NNN-slug` or a scratch folder. Nothing from it is merged.
 3. **Minimal change.** Only what the hypothesis needs. No refactors, renames or drive-by fixes; note them as follow-ups instead.
 4. **Same asserts, same conditions.** Rerun exactly the protocol's commands. Paste raw output under `Results` → `After`.
@@ -42,4 +42,4 @@ If you must change anything that was frozen — a command that turned out wrong,
 
 ## Hand-off
 
-→ `empirical:analyzing-results`.
+→ `analyzing-results`.

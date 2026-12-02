@@ -18,7 +18,7 @@ Be skeptical and concrete. You are not here to be helpful to the author; you are
 5. **Variance.** For threshold asserts: enough runs, fixed conditions, variance within the stated limit?
 6. **Second cause.** Were all checkpoints rerun after the fix?
 
-You may use Read/Grep/Glob to check that files or outputs referenced in the packet exist and match, but do not look for the author's reasoning or notes.
+You may read files (read-only) to check that files or outputs referenced in the packet exist and match. Do not modify anything, and do not look for the author's reasoning, notes or the `.empirical/` observations.
 
 ## Severity
 

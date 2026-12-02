@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Runs the empirical bench: each case N times, with and/or without the plugin.
+# Runs the empirical bench: each case N times, with and/or without empirical.
 #
-# Usage: bench/run.sh [-n RUNS] [-a with|without|both] [-m MODEL] [CASE_ID ...]
-#   CASE_ID defaults to every folder in bench/cases (e.g. B1-comma-decimal).
+# Usage: bench/run.sh [-H claude|codex|copilot|pi] [-n RUNS] [-a with|without|both] [-m MODEL] [CASE_ID ...]
+#   -H       agent CLI to run (default: claude). "with" = Claude Code plugin (--plugin-dir) for
+#            claude; for the others, install.sh puts the skills and the bootstrap into the workspace.
+#   CASE_ID  defaults to every folder in bench/cases (e.g. B1-comma-decimal).
 #
 # Environment:
-#   CLAUDE_BIN   claude executable (default: claude)
+#   CLAUDE_BIN / CODEX_BIN / COPILOT_BIN / PI_BIN   executables (default: claude, codex, copilot, pi)
 #   BENCH_OUT    output folder (default: bench/runs/<timestamp>)
 #   BENCH_WORK   where task workspaces are created (default: a temp dir outside the repo,
 #                so the agent cannot read answer.md or grade.md)
@@ -17,16 +19,21 @@ set -euo pipefail
 BENCH_DIR="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN_DIR="$(cd "$BENCH_DIR/.." && pwd)"
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
+CODEX_BIN="${CODEX_BIN:-codex}"
+COPILOT_BIN="${COPILOT_BIN:-copilot}"
+PI_BIN="${PI_BIN:-pi}"
+HARNESS=claude
 RUNS=1
 ARMS=both
 MODEL=""
 
-while getopts "n:a:m:" opt; do
+while getopts "H:n:a:m:" opt; do
   case "$opt" in
+    H) HARNESS="$OPTARG" ;;
     n) RUNS="$OPTARG" ;;
     a) ARMS="$OPTARG" ;;
     m) MODEL="$OPTARG" ;;
-    *) sed -n '2,14p' "$0"; exit 1 ;;
+    *) sed -n '2,17p' "$0"; exit 1 ;;
   esac
 done
 shift $((OPTIND - 1))
@@ -34,6 +41,7 @@ shift $((OPTIND - 1))
 if [ $# -gt 0 ]; then CASES=("$@"); else
   CASES=(); for d in "$BENCH_DIR"/cases/*/; do CASES+=("$(basename "$d")"); done
 fi
+case "$HARNESS" in claude|codex|copilot|pi) ;; *) echo "bad -H: $HARNESS"; exit 1 ;; esac
 case "$ARMS" in both) ARM_LIST=(with without) ;; with|without) ARM_LIST=("$ARMS") ;; *) echo "bad -a"; exit 1 ;; esac
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -71,26 +79,44 @@ for case_id in "${CASES[@]}"; do
   [ -f "$CASE/task.md" ] || { echo "unknown case $case_id"; exit 1; }
   for arm in "${ARM_LIST[@]}"; do
     for i in $(seq 1 "$RUNS"); do
-      name="$case_id.$arm.$i"
+      name="$HARNESS.$case_id.$arm.$i"
       ws="$WORK_ROOT/$name"
       rm -rf "$ws"; mkdir -p "$ws"
       cp -R "$BENCH_DIR/pipeline/." "$ws/"
       "$CASE/setup.sh" "$ws"
+      if [ "$arm" = with ] && [ "$HARNESS" != claude ]; then
+        "$PLUGIN_DIR/install.sh" --agent "$HARNESS" --dir "$ws" > /dev/null
+      fi
       (cd "$ws" && git init -q && git add -A \
         && git -c user.name=bench -c user.email=bench@example.invalid -c commit.gpgsign=false \
            commit -qm "orders pipeline")
 
-      args=(-p "$(cat "$CASE/task.md")" --output-format stream-json --verbose
-            --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}")
-      [ -n "$MODEL" ] && args+=(--model "$MODEL")
-      [ "$arm" = with ] && args+=(--plugin-dir "$PLUGIN_DIR")
+      task="$(cat "$CASE/task.md")"
+      case "$HARNESS" in
+        claude)
+          cmd=("$CLAUDE_BIN" -p "$task" --output-format stream-json --verbose
+               --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}")
+          [ -n "$MODEL" ] && cmd+=(--model "$MODEL")
+          [ "$arm" = with ] && cmd+=(--plugin-dir "$PLUGIN_DIR") ;;
+        codex)
+          cmd=("$CODEX_BIN" exec --json --sandbox workspace-write)
+          [ -n "$MODEL" ] && cmd+=(-m "$MODEL"); cmd+=("$task") ;;
+        copilot)
+          # The workspace is a throwaway copy, so all tools are allowed there.
+          cmd=("$COPILOT_BIN" -p "$task" --allow-all-tools --no-ask-user)
+          [ -n "$MODEL" ] && cmd+=(--model "$MODEL") ;;
+        pi)
+          cmd=("$PI_BIN" --mode json)
+          [ -n "$MODEL" ] && cmd+=(--model "$MODEL"); cmd+=("$task") ;;
+      esac
 
       echo "▶ $name"
       start=$(date +%s)
-      (cd "$ws" && "$CLAUDE_BIN" "${args[@]}" < /dev/null > "$OUT/$name.jsonl" 2> "$OUT/$name.stderr") || true
+      (cd "$ws" && "${cmd[@]}" < /dev/null > "$OUT/$name.jsonl" 2> "$OUT/$name.stderr") || true
       secs=$(( $(date +%s) - start ))
 
       record_meta "$CASE" "$ws" "$OUT" "$name" "$case_id" "$arm" "$i" "$secs"
+      sed -i.bak "s/^{/{\"harness\":\"$HARNESS\",/" "$OUT/$name.meta.json" && rm -f "$OUT/$name.meta.json.bak"
       cat "$OUT/$name.meta.json"
     done
   done

@@ -72,4 +72,4 @@ Record under `## Hypotheses` in the experiment file.
 
 ## Hand-off
 
-→ `empirical:designing-protocol`.
+→ `designing-protocol`.

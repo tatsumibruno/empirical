@@ -20,10 +20,10 @@ List every difference between what was planned and what was done under `## Devia
 | Verdict | When | Next |
 |---|---|---|
 | **confirmed** | All asserts meet the frozen criteria; W did not occur | Step 4 |
-| **refuted** | W occurred, or Y did not | Record learning → back to `empirical:observing`; escalate if this is the second refutation (see `empirical:using-empirical`) |
+| **refuted** | W occurred, or Y did not | Record learning → back to `observing`; escalate if this is the second refutation (see `using-empirical`) |
 | **inconclusive** | Variance too high, assert could not run, baseline not reproduced | **Improve the protocol**, not the interpretation. New protocol = new freeze |
 
-At full level, do not conclude yet → `empirical:peer-review` first.
+At full level, do not conclude yet → `peer-review` first.
 
 ## 4. After confirming
 
@@ -53,7 +53,7 @@ Set `Status: concluded` and update the index line in `.empirical/notebook.md` wi
 
 ## Hand-off
 
-- confirmed (standard) → done; triage the next task with `empirical:using-empirical`.
-- confirmed (full) → `empirical:peer-review`.
-- refuted → `empirical:observing` (escalate if needed).
-- inconclusive → `empirical:designing-protocol`.
+- confirmed (standard) → done; triage the next task with `using-empirical`.
+- confirmed (full) → `peer-review`.
+- refuted → `observing` (escalate if needed).
+- inconclusive → `designing-protocol`.

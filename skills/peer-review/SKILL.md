@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: Use at the full empirical level before concluding an experiment, or when the user asks for an independent check — sends only the research question, hypotheses, frozen protocol and raw results to the blind-reviewer subagent, and blocks the conclusion on critical findings.
+description: Use at the full empirical level before concluding an experiment, or when the user asks for an independent check — sends only the research question, hypotheses, frozen protocol and raw results to an independent blind reviewer (subagent or fresh session), and blocks the conclusion on critical findings.
 ---
 
 # Peer review
@@ -9,7 +9,7 @@ Whoever designed the experiment is the worst judge of it. At full level, an inde
 
 ## When
 
-- Always at **full** level, after `empirical:analyzing-results` and before `Status: concluded`.
+- Always at **full** level, after `analyzing-results` and before `Status: concluded`.
 - At any level when the user asks for a review.
 
 ## Build the review packet
@@ -27,7 +27,17 @@ Copy **only** these sections from the experiment file, verbatim:
 
 ## Dispatch
 
-Run the `empirical:blind-reviewer` agent with the packet as its whole prompt. Example:
+The reviewer's instructions are in `reviewer-prompt.md` (this skill's folder). The reviewer gets **that file plus the packet** — nothing else. Use the first option your harness supports:
+
+| Harness | How |
+|---|---|
+| Claude Code (plugin) | Run the `blind-reviewer` agent with the packet as its whole prompt. |
+| Any harness with subagents (Codex, Copilot, Claude Code without the plugin) | Spawn a fresh subagent. Its prompt = the full text of `reviewer-prompt.md`, then the packet. Ask it not to edit files. |
+| No subagents (e.g. Pi) | Write the packet to `.empirical/experiments/NNN-review-packet.md` and run a **separate, fresh** non-interactive session with read-only tools, e.g. `pi --no-context-files --tools read,grep,find,ls -p "$(cat <skill-dir>/reviewer-prompt.md .empirical/experiments/NNN-review-packet.md)"`. If you cannot run one, ask the user to run it and paste the answer. |
+
+Never review the packet yourself in the same context: that is not a blind review. If no option works, say so and leave `Status: run`.
+
+Packet format:
 
 ```
 Review this experiment packet. Answer with your structured verdict.
@@ -46,7 +56,7 @@ confirmed — H2
 |---|---|
 | `accept` | Record the review summary under `## Verdict` and set `Status: concluded`. |
 | `revise` (non-critical findings) | Address them (more evidence, clarify deviation), record what changed, conclude. |
-| `block` (any critical finding) | **Do not conclude.** Record the findings, go back to `empirical:designing-protocol` or `empirical:running-experiment`, and review again afterwards. |
+| `block` (any critical finding) | **Do not conclude.** Record the findings, go back to `designing-protocol` or `running-experiment`, and review again afterwards. |
 
 Do not argue with a `block` by sending your reasoning. Answer it with **evidence**: a new run, a new assert, a declared deviation.
 
@@ -59,4 +69,4 @@ Do not argue with a `block` by sending your reasoning. Answer it with **evidence
 
 ## Hand-off
 
-→ back to `empirical:analyzing-results` to finalize the verdict, then `empirical:lab-notebook`.
+→ back to `analyzing-results` to finalize the verdict, then `lab-notebook`.

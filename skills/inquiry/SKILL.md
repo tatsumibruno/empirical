@@ -60,4 +60,4 @@ Each assumption says **why it was safe** to assume. If the evidence later contra
 
 ## Hand-off
 
-→ `empirical:forming-hypotheses`. If you asked questions, continue with the stated defaults only where the user has had a chance to respond, or where the default is cheap to undo.
+→ `forming-hypotheses`. If you asked questions, continue with the stated defaults only where the user has had a chance to respond, or where the default is cheap to undo.

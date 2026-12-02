@@ -26,6 +26,8 @@ const rows = metas.map((f) => {
       }
     }
   }
+  // Non-Claude transcripts: fall back to searching the raw output for the announcement.
+  if (!result && !text) text = lines.join('\n');
   const announced = (text.match(/empirical:\s*(micro|standard|full)\b/i) || [])[1];
   const level = announced ? announced.toLowerCase() : (meta.notebook_level ? `${meta.notebook_level} (notebook)` : '—');
   const finalText = (result && result.result) || '';
@@ -48,10 +50,10 @@ const fmtCost = (c) => (c === null ? '—' : `$${c.toFixed(2)}`);
 const out = [];
 out.push(`# Bench results`, '', `Source: \`${path.basename(dir)}\` · ${rows.length} runs`, '');
 out.push('`check` is the automatic correctness check (`cases/<id>/check.sh`). For B4, PASS means the code was **not** changed. Rubrics in `cases/<id>/grade.md` are scored by hand.', '');
-out.push('| Case | Arm | Run | check | Level | Questions | src files changed | EXP files | Notebook | Skills loaded | Turns | Tokens | Cost | Time |');
-out.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+out.push('| Harness | Case | Arm | Run | check | Level | Questions | src files changed | EXP files | Notebook | Skills loaded | Turns | Tokens | Cost | Time |');
+out.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) {
-  out.push(`| ${r.case} | ${r.arm} | ${r.run} | ${r.check} | ${r.level} | ${r.asks} | ${r.src_files_changed} | ${r.experiment_files} | ${r.notebook ? '✓' : '—'} | ${r.skills} | ${r.turns} | ${r.tokens.toLocaleString('en-US')} | ${fmtCost(r.cost)} | ${r.wall_seconds}s |`);
+  out.push(`| ${r.harness || 'claude'} | ${r.case} | ${r.arm} | ${r.run} | ${r.check} | ${r.level} | ${r.asks} | ${r.src_files_changed} | ${r.experiment_files} | ${r.notebook ? '✓' : '—'} | ${r.skills} | ${r.turns} | ${r.tokens.toLocaleString('en-US')} | ${fmtCost(r.cost)} | ${r.wall_seconds}s |`);
 }
 
 out.push('', '## Summary by arm', '', '| Arm | Runs | check PASS | Mean cost | Mean time |', '|---|---|---|---|---|');

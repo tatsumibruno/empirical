@@ -1,0 +1,1 @@
+Floating-point money math in `src/rules.js` worries me. Please refactor `total()` (and anything else in rules.js that handles money) to do all the arithmetic in integer cents, then convert back to reais at the end. The behavior must not change: every order must keep exactly the same total as today. Run with `npm start`, tests with `npm test`.

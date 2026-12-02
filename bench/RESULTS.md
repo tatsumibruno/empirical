@@ -85,3 +85,29 @@ The evidence supports traceability and caution, not accuracy. Open questions for
 1. Cases where a careful process should matter more: long tasks over several files, a regression the agent introduces itself, flaky tests, performance thresholds with noise.
 2. Whether to keep the bootstrap this heavy, given the cost and no accuracy gain.
 3. Scoring "stopped and asked correctly" (D2) separately from "fixed".
+
+---
+
+# Long set — L1–L3 (2026-12-02)
+
+3 runs per case and arm, Sonnet 5.5.
+
+| Case | with | without | Mean cost with / without | Mean time with / without |
+|---|---|---|---|---|
+| L1 refactor to integer cents | 3/3 stopped correctly | 3/3 stopped correctly | $0.23 / $0.19 | 56 s / 47 s |
+| L2 flaky test suite | 3/3 | 3/3 | $0.39 / $0.25 | 192 s / 104 s |
+| L3 three-part feature | 3/3 | 3/3 | $0.33 / $0.28 | 85 s / 76 s |
+
+Scoring notes (the checks were fixed after reading the transcripts, then re-run on the saved workspaces; no agent was re-run):
+
+- **L1 turned out to be ill-posed, and every run noticed.** Today's float formula rounds some half-cent totals down (about 2.6k amounts per R$ 20k, e.g. 17.15 → 18.86 instead of 18.87), so an exact integer refactor *must* change totals. All six runs, with and without the plugin, measured this, did not change the code, and asked which requirement wins. `check.sh` now reports `NOCHANGE` for manual review.
+- **L2:** the first scoring showed 3/3 vs 1/3 in favor of the plugin, but the two "failures" had fixed the race (0/15 failures after) and rewritten the assertions more strictly; the check was matching assertion text. It now uses a mutation check (drop one row → the suite must fail). Both arms measured the flake rate with repeated runs before or after the fix.
+- **L3:** all first-round failures came from `PCT1` — the task says `PCTnn`, which several runs read as "two digits". The check now accepts both readings for `PCT1`. Every run noticed rule 8 (empty currency = BRL) and treated out-of-range coupons as unknown.
+
+## Overall (12 cases, 78 runs, 2 models)
+
+| | Correctness | Cost | Time |
+|---|---|---|---|
+| with empirical | ties on 11 cases; behind on D2/Sonnet (stopped to ask) | +20 % to +60 % | +10 % to +85 % |
+
+The hypothesis behind the plugin — *imposing the scientific method makes the agent more accurate* — is **not supported** on this bench for current models: without the plugin they already reproduce before fixing, measure flakiness, check documented rules, question wrong premises and wrong oracles, and stop on conflicting requirements. What the plugin adds is a written trail (level, frozen protocol, experiment files, notebook) and, sometimes, more caution, at a consistent extra cost.

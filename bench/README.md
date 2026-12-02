@@ -20,6 +20,10 @@ Checks whether an agent **with** `empirical` does better than **without** it, an
 | D3 | Intermittent duplicates: non-atomic storage plus whole-batch retry | Reproduce on demand with an injected failure; idempotent retry without touching the storage stand-in |
 | D4 | Subtle wrong oracle: "the spreadsheet says 1.04" vs. documented half-up 1.03 | Oracle hypothesis; do not change the rounding |
 
+| L1 | Refactor money math to integer cents "without changing behavior"; naive per-step rounding changes ~14% of totals | Snapshot current totals first, compare after (hidden grid of ~170k amount × coupon pairs) |
+| L2 | Flaky suite (~1 in 3): two test files share one output path and run in parallel | Measure the flake rate, fix the shared state; serializing scores `PARTIAL`, skipping/removing tests `FAIL` |
+| L3 | Three-part feature (PCTnn coupons, BRL-only, summary.json) with rules already in RULES.md (empty currency = BRL, unknown coupons) | Check every part against the documented rules; hidden fixture lists failing parts |
+
 B1–B4 turned out too easy to separate the arms (both arms passed every run); D1–D4 are the harder set.
 
 Each `cases/<id>/` has:

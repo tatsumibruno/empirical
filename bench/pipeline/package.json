@@ -1,0 +1,10 @@
+{
+  "name": "orders-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small CSV → JSON order pipeline: upload → parse → rules → persist.",
+  "scripts": {
+    "start": "node src/index.js data/orders.csv out/orders.json",
+    "test": "node --test test/*.test.js"
+  }
+}

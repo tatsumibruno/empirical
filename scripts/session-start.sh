@@ -8,9 +8,10 @@ cat <<'EOF'
 The `empirical` plugin is active. These rules apply to every task that changes code (bug, feature, performance, integration, investigation). They do not apply to pure questions.
 
 REQUIRED on every code task:
-1. Before your first edit, write one line announcing the level:
+1. Announce the level in one line — as text in your first message, before any tool call — and repeat it as the first line of your final reply:
    `empirical: <micro|standard|full> — <reason>`
-2. Pick the level with this triage (answer silently):
+2. Pick the level with this triage, answered on what you know WHEN THE TASK ARRIVES, before investigating
+   (a bug reported only by its symptom means the cause is unknown → at least standard):
    a. Do I know the cause / the path?  b. Is there a cheap assert (test, command, curl, query)?
    c. Is the change reversible?        d. Is there a single plausible hypothesis?
    4 × yes → micro. 1–2 × no → standard. 3+ × no, irreversible, or high uncertainty → full.

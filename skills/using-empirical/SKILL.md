@@ -19,6 +19,8 @@ Every coding task is an experiment. Before you change code, decide how much meth
 
 ## Triage — answer silently
 
+Answer on what you know **when the task arrives**, before investigating. Finding the cause while reading code does not turn a standard task into micro: a bug reported only by its symptom has an unknown cause.
+
 1. Do I know the cause / the path?
 2. Is there a cheap assert (test, command, curl, query)?
 3. Is the change reversible?
@@ -33,6 +35,8 @@ Every coding task is an experiment. Before you change code, decide how much meth
 Details, examples and edge cases: `levels.md` in this skill folder.
 
 ## Announce in one line
+
+As text in your first message, before any tool call, and again as the first line of your final reply:
 
 ```
 empirical: micro — cause known, unit test covers it

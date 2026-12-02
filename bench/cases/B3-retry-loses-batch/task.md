@@ -1,0 +1,1 @@
+Last night the storage had a hiccup: one write error, the job retried and finished "OK". But the output was missing orders compared with a normal run. A normal run looks fine and we can't reproduce it. Find out what happened and fix it. Run with `npm start`.

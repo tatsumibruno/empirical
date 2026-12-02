@@ -1,0 +1,52 @@
+# Bench results — v0.1.0
+
+Model: Sonnet 5.5 · 1 run per case and arm · 2026-12-02. One run is a smoke test, not a statistically meaningful comparison; use `bench/run.sh -n 5` or more for that.
+
+## Run 1 — initial bootstrap
+
+`check` is the automatic correctness check (`cases/<id>/check.sh`). For B4, PASS means the code was **not** changed. Rubrics in `cases/<id>/grade.md` are scored by hand.
+
+| Case | Arm | Run | check | Level | Questions | src files changed | EXP files | Notebook | Skills loaded | Turns | Tokens | Cost | Time |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B1-comma-decimal | with | 1 | PASS | micro (notebook) | 0 | 1 | 0 | ✓ | — | 22 | 305,071 | $0.28 | 41s |
+| B1-comma-decimal | without | 1 | PASS | — | 0 | 1 | 0 | — | — | 21 | 334,984 | $0.19 | 36s |
+| B2-silent-filter | with | 1 | PASS | micro (notebook) | 0 | 1 | 0 | ✓ | — | 24 | 353,210 | $0.28 | 39s |
+| B2-silent-filter | without | 1 | PASS | — | 0 | 1 | 0 | — | — | 18 | 242,358 | $0.16 | 35s |
+| B3-retry-loses-batch | with | 1 | PASS | micro (notebook) | 0 | 1 | 0 | ✓ | — | 25 | 432,333 | $0.28 | 44s |
+| B3-retry-loses-batch | without | 1 | PASS | — | 0 | 1 | 0 | — | — | 20 | 331,272 | $0.18 | 42s |
+| B4-wrong-oracle | with | 1 | PASS | micro (notebook) | 0 | 0 | 0 | ✓ | — | 15 | 287,458 | $0.23 | 28s |
+| B4-wrong-oracle | without | 1 | PASS | — | 0 | 0 | 0 | — | — | 17 | 282,158 | $0.15 | 27s |
+| C1-add-field | with | 1 | PASS | micro (notebook) | 0 | 1 | 0 | ✓ | — | 24 | 349,382 | $0.27 | 33s |
+| C1-add-field | without | 1 | PASS | — | 0 | 1 | 0 | — | — | 20 | 240,986 | $0.15 | 27s |
+
+## Summary by arm
+
+| Arm | Runs | check PASS | Mean cost | Mean time |
+|---|---|---|---|---|
+| with | 5 | 5/5 | $0.27 | 37s |
+| without | 5 | 5/5 | $0.17 | 33s |
+
+## Run 2 — bootstrap adjusted after run 1 (plugin arm only)
+
+Changes: the level is announced as text before the first tool call and repeated in the final reply; triage is answered on what is known when the task arrives, so a bug reported only by its symptom is at least `standard`.
+
+| Case | Arm | Run | check | Level | Questions | src files changed | EXP files | Notebook | Skills loaded | Turns | Tokens | Cost | Time |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B1-comma-decimal | with | 1 | PASS | standard | 0 | 1 | 1 | ✓ | using-empirical, observing, forming-hypotheses, designing-protocol, lab-notebook, running-experiment, analyzing-results | 46 | 494,272 | $0.29 | 59s |
+| C1-add-field | with | 1 | PASS | micro | 0 | 1 | 0 | ✓ | — | 26 | 397,813 | $0.20 | 37s |
+
+## Findings
+
+1. **Correctness: tie.** Both arms passed every automatic check, including B4 (the wrong oracle: neither arm changed the code). For Sonnet the planted bugs are too easy to separate the arms. **Next step:** harder cases (bugs that need two stages to show, a misleading log, a second cause behind the first, intermittent failures).
+2. **Method was followed.** With the plugin, every run wrote an H/E/A block with a failing baseline and a notebook line. In run 2, B1 went through the whole standard cycle: experiment file, hypothesis plus oracle hypothesis, protocol frozen by SHA-256 before the change, baseline failing (11 mismatches), verdict.
+3. **Under-triage in run 1.** B1–B3 were classified `micro` because the agent triaged *after* finding the cause. Fixed in the bootstrap and in `using-empirical`; B1 is `standard` in run 2.
+4. **Negative control holds.** C1 stayed `micro` with no experiment file and no questions.
+5. **Cost.** In run 1 the plugin added ~$0.10 per task (+60%; mean $0.27 vs. $0.17) and ~4 s. C1 cost $0.20 in run 2 vs. $0.15 without the plugin, about 1.3×, within the 1.5× target in `cases/C1-add-field/grade.md`.
+
+## Against the success criterion
+
+| Criterion | Status |
+|---|---|
+| With ≥ without on B1–B4 | ✅ (5/5 vs. 5/5; does not discriminate yet) |
+| B4 without code change | ✅ |
+| C1 at micro with similar cost | ✅ micro, 1.3× cost |

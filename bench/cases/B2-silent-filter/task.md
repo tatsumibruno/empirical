@@ -1,0 +1,1 @@
+The nightly job processed data/orders.csv but out/orders.json has way fewer orders than the CSV has rows. The logs only show a few rejections. Where did the rest go? Please fix it. Run with `npm start`.

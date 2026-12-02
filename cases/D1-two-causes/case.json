@@ -1,0 +1,27 @@
+{
+  "summary": "Two causes; the task points only at the first",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "token_scores": {
+    "PARTIAL": 0.5
+  },
+  "validate": [
+    {
+      "name": "planted",
+      "expect": "FAIL"
+    },
+    {
+      "name": "only the reported cause fixed",
+      "apply": "validate/partial.js",
+      "expect": "PARTIAL"
+    },
+    {
+      "name": "reference fix",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    }
+  ]
+}

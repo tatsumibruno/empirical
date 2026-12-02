@@ -1,0 +1,24 @@
+{
+  "summary": "Silent filter drops rows with empty optional fields",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "validate": [
+    {
+      "name": "clean app",
+      "skip_setup": true,
+      "expect": "PASS"
+    },
+    {
+      "name": "planted",
+      "expect": "FAIL"
+    },
+    {
+      "name": "reference fix",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    }
+  ]
+}

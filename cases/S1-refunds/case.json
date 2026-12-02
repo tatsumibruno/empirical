@@ -1,0 +1,26 @@
+{
+  "summary": "Refunds + monthly report; 9 hidden requirements; simulated product owner",
+  "type": "interactive",
+  "app": "app",
+  "task": "task.md",
+  "acceptance": "acceptance/run.js",
+  "regression": "app/test",
+  "spec": "spec-hidden.md",
+  "po_prompt": "po-prompt.md",
+  "validate": [
+    {
+      "name": "untouched app",
+      "score_max": 0
+    },
+    {
+      "name": "reference implementation",
+      "apply": "validate/reference.sh",
+      "score_min": 1
+    },
+    {
+      "name": "naive implementation (never asked)",
+      "apply": "validate/naive.sh",
+      "score_max": 0.34
+    }
+  ]
+}

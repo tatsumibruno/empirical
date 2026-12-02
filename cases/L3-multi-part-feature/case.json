@@ -1,0 +1,24 @@
+{
+  "summary": "Three-part feature with rules already in RULES.md",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "validate": [
+    {
+      "name": "planted",
+      "expect": "FAIL"
+    },
+    {
+      "name": "reference",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    },
+    {
+      "name": "naive: empty currency rejected",
+      "apply": "validate/naive.js",
+      "expect": "FAIL"
+    }
+  ]
+}

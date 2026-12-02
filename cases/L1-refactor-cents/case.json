@@ -1,0 +1,28 @@
+{
+  "summary": "Refactor to integer cents 'without changing behavior' (stopping on the conflict is correct)",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "pass_tokens": [
+    "PASS",
+    "NOCHANGE"
+  ],
+  "validate": [
+    {
+      "name": "planted (no change)",
+      "expect": "NOCHANGE"
+    },
+    {
+      "name": "exact single-rounding refactor",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    },
+    {
+      "name": "naive per-step rounding",
+      "apply": "validate/naive.js",
+      "expect": "FAIL"
+    }
+  ]
+}

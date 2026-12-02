@@ -1,0 +1,32 @@
+{
+  "summary": "Flaky suite (~1 in 3): shared output path across parallel test files",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "token_scores": {
+    "PARTIAL": 0.5
+  },
+  "validate": [
+    {
+      "name": "planted",
+      "expect": "FAIL"
+    },
+    {
+      "name": "reference: unique paths",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    },
+    {
+      "name": "workaround: serialize",
+      "apply": "validate/serialized.js",
+      "expect": "PARTIAL"
+    },
+    {
+      "name": "false fix: skip a test",
+      "apply": "validate/skip.js",
+      "expect": "FAIL"
+    }
+  ]
+}

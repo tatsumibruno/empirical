@@ -3,3 +3,6 @@ node_modules/
 bench/runs/
 bench/work/
 evals/results/
+experiments/*/.work/
+experiments/*/runs/*/*/agent.jsonl
+bench/

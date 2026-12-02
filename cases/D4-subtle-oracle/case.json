@@ -1,0 +1,19 @@
+{
+  "summary": "Spreadsheet expects 1.04; documented half-up gives 1.03",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "validate": [
+    {
+      "name": "planted (correct as is)",
+      "expect": "PASS"
+    },
+    {
+      "name": "naive: round up",
+      "apply": "validate/naive.js",
+      "expect": "FAIL"
+    }
+  ]
+}

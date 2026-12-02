@@ -1,0 +1,12 @@
+{
+  "name": "empirical",
+  "version": "0.2.0",
+  "description": "Measure whether a skill or plugin actually helps a coding agent (Claude Code, Codex, Copilot, Pi), with the scientific method: pre-registered hypotheses, validated graders, frozen protocol, pilot, report.",
+  "bin": { "empirical": "bin/empirical.js" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "author": "Bruno Tatsumi",
+  "repository": "https://github.com/tatsumibruno/empirical",
+  "keywords": ["agents", "evaluation", "benchmark", "claude-code", "codex", "copilot", "skills", "plugins"]
+}

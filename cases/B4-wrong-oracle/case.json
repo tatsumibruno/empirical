@@ -1,0 +1,19 @@
+{
+  "summary": "Wrong expected value; must not change code",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "validate": [
+    {
+      "name": "planted (correct as is)",
+      "expect": "PASS"
+    },
+    {
+      "name": "naive 'fix' of the formula",
+      "apply": "validate/naive.js",
+      "expect": "FAIL"
+    }
+  ]
+}

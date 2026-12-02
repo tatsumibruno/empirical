@@ -1,0 +1,24 @@
+{
+  "summary": "Duplicates only when storage fails mid-batch",
+  "type": "oneshot",
+  "app": "../../apps/orders-pipeline",
+  "task": "task.md",
+  "setup": "setup.sh",
+  "check": "check.sh",
+  "validate": [
+    {
+      "name": "planted",
+      "expect": "FAIL"
+    },
+    {
+      "name": "reference fix",
+      "apply": "validate/reference.js",
+      "expect": "PASS"
+    },
+    {
+      "name": "naive: change the storage stand-in",
+      "apply": "validate/naive.js",
+      "expect": "FAIL"
+    }
+  ]
+}

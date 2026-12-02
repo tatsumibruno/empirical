@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+bench/runs/
+bench/work/
+evals/results/

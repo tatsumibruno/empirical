@@ -1,0 +1,13 @@
+{
+  "name": "tatsumibruno-empirical",
+  "description": "Marketplace for the empirical plugin: scientific-method skills for coding agents.",
+  "owner": { "name": "Bruno Tatsumi", "url": "https://github.com/tatsumibruno" },
+  "plugins": [
+    {
+      "name": "empirical",
+      "source": "./",
+      "description": "Scientific-method skills for coding agents.",
+      "category": "development"
+    }
+  ]
+}

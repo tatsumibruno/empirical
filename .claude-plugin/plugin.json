@@ -1,0 +1,11 @@
+{
+  "name": "empirical",
+  "displayName": "Empirical",
+  "version": "0.1.0",
+  "description": "Scientific-method skills for coding agents: observe, ask only what matters, form falsifiable hypotheses, freeze the protocol, experiment, and analyze.",
+  "author": { "name": "Bruno Tatsumi", "url": "https://github.com/tatsumibruno" },
+  "homepage": "https://github.com/tatsumibruno/empirical",
+  "repository": "https://github.com/tatsumibruno/empirical",
+  "license": "MIT",
+  "keywords": ["scientific-method", "debugging", "hypothesis", "tdd", "methodology"]
+}

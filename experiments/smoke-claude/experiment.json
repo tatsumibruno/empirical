@@ -1,0 +1,22 @@
+{
+  "name": "smoke-claude",
+  "question": "Does the CLI work end to end on a real harness? (Tiny sample: not evidence about the plugin.)",
+  "harness": "claude",
+  "model": "haiku",
+  "arms": [
+    { "name": "none" },
+    { "name": "scientific-method", "plugin_dir": "../../examples/plugins/scientific-method" }
+  ],
+  "baseline": "none",
+  "cases_dir": "../../cases",
+  "cases": ["B1-comma-decimal", "C1-add-field"],
+  "runs": 2,
+  "pilot_runs": 1,
+  "jobs": 4,
+  "budget_usd": 3,
+  "reviewer_model": "haiku",
+  "hypotheses": [
+    { "id": "H1", "arm": "scientific-method", "metric": "score", "compare": "diff", "direction": "greater", "threshold": 0.2, "note": "20 points more correct" },
+    { "id": "H2", "arm": "scientific-method", "metric": "cost_usd", "compare": "ratio", "direction": "less", "threshold": 2, "note": "less than 2x the cost" }
+  ]
+}

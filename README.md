@@ -22,18 +22,46 @@ What sets it apart:
 
 ## Install
 
+| Agent | Status |
+|---|---|
+| Claude Code | Supported and benchmarked |
+| OpenAI Codex CLI | Installable; **not tested yet** |
+| GitHub Copilot (CLI, VS Code agent mode) | Installable; **not tested yet** |
+| Pi | Installable; **not tested yet** |
+
+Every agent gets the same skills (`SKILL.md` with only `name` and `description`) and the same short bootstrap (`skills/using-empirical/bootstrap.md`), which makes the agent triage each coding task before touching code.
+
+### Claude Code
+
 ```bash
 claude plugin marketplace add tatsumibruno/empirical
 claude plugin install empirical@tatsumibruno-empirical
 ```
 
-To try it from a local clone without installing:
+The bootstrap comes from a `SessionStart` hook. To try it from a local clone without installing: `claude --plugin-dir /path/to/empirical`.
+
+### Codex, Copilot, Pi
+
+Clone the repo and run `install.sh` for your agent, either per project or for your user:
 
 ```bash
-claude --plugin-dir /path/to/empirical
+git clone https://github.com/tatsumibruno/empirical.git
+./empirical/install.sh --agent codex --dir /path/to/project
+./empirical/install.sh --agent copilot --dir /path/to/project
+./empirical/install.sh --agent pi --scope user
 ```
 
-A `SessionStart` hook injects a short bootstrap in every session, so the agent triages each coding task before touching code.
+| Agent | Skills go to (project / user) | Bootstrap goes to (project / user) |
+|---|---|---|
+| codex | `.agents/skills/` / `~/.agents/skills/` | `AGENTS.md` / `~/.codex/AGENTS.md` |
+| copilot | `.github/skills/` / `~/.copilot/skills/` | `.github/copilot-instructions.md` / `~/.copilot/copilot-instructions.md` |
+| pi | `.agents/skills/` / `~/.pi/agent/skills/` | `AGENTS.md` / `~/.pi/agent/AGENTS.md` |
+
+The bootstrap is written between `<!-- empirical:begin -->` and `<!-- empirical:end -->`; the rest of the file is left alone. Re-run to update; add `--uninstall` to remove.
+
+Differences outside Claude Code:
+- **Blind peer review** (full level) uses a generic subagent on Codex and Copilot. Pi has no subagents, so the skill asks for a separate fresh `pi -p` session with read-only tools.
+- **Invoking a skill by hand:** `$using-empirical` (Codex), `/using-empirical` (Copilot), `/skill:using-empirical` (Pi).
 
 ## Levels
 

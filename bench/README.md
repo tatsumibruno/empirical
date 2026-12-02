@@ -31,7 +31,7 @@ bench/run.sh -n 1 -a with B4-wrong-oracle        # one case, plugin only
 node bench/report.js bench/runs/<timestamp> > bench/RESULTS.md
 ```
 
-`CLAUDE_BIN` selects the `claude` executable. Workspaces are created in a temp dir outside the repo. Transcripts (`*.jsonl`), diffs and per-run metadata go to `bench/runs/` (gitignored).
+`-H codex|copilot|pi` runs another agent CLI instead of Claude Code; its "with" arm gets the skills through `install.sh`. `CLAUDE_BIN`, `CODEX_BIN`, `COPILOT_BIN` and `PI_BIN` select the executables. Workspaces are created in a temp dir outside the repo. Transcripts (`*.jsonl`), diffs and per-run metadata go to `bench/runs/` (gitignored).
 
 Metrics in the report: automatic check, level announced, questions to the human, files changed, experiment files and notebook created, skills loaded, turns, tokens, cost and time. Baseline-before-fix and false fixes are scored with the rubric.
 
